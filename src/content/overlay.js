@@ -28,6 +28,12 @@ window.NDS = window.NDS || {};
 
   // Chặn sự kiện chuột lan tới player của Netflix (click = pause, dblclick = fullscreen).
   NDS.swallowPointerEvents = function (el) {
+    // Bấm nút bằng chuột xong thì bỏ focus: gõ phím tắt sau đó không làm nút hiện khung focus,
+    // phím cách vẫn là tạm dừng phim. (detail = 0 là bấm bằng bàn phím, giữ nguyên focus.)
+    el.addEventListener('click', (e) => {
+      const b = e.detail && e.target.closest('button');
+      if (b) b.blur();
+    });
     for (const type of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'contextmenu']) {
       el.addEventListener(type, (e) => e.stopPropagation());
     }
