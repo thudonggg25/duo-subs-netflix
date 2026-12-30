@@ -16,9 +16,10 @@ window.NDS = window.NDS || {};
     repeat: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />',
     next: '<path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />',
     down: '<path d="m6 9 6 6 6-6" />',
-    minus: '<path d="M5 12h14" />',
-    plus: '<path d="M5 12h14" /> <path d="M12 5v14" />',
-    voice: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />',
+    // Tab Thuyết minh: phim (âm lượng phim) và người đang nói (âm lượng thuyết minh).
+    film: '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M7 3v18" /> <path d="M3 7.5h4" /> <path d="M3 12h18" /> <path d="M3 16.5h4" /> <path d="M17 3v18" /> <path d="M17 7.5h4" /> <path d="M17 16.5h4" />',
+    speech: '<path d="M8.8 20v-4.1l1.9.2a2.3 2.3 0 0 0 2.164-2.1V8.3A5.37 5.37 0 0 0 2 8.25c0 2.8.656 3.054 1 4.55a5.8 5.8 0 0 1 .029 2.758L2 20" /> <path d="M19.8 17.8a7.5 7.5 0 0 0 .003-10.603" /> <path d="M17 15a3.5 3.5 0 0 0-.025-4.975" />',
+    swap: '<path d="m21 16-4 4-4-4" /> <path d="M17 20V4" /> <path d="m3 8 4-4 4 4" /> <path d="M7 4v16" />',
     pulse: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
     // Icon nổi: logo DUO SUBS (hai dòng phụ đề so le, dòng trên trắng, dòng dưới vàng) và
     // danh sách câu có mốc. Màu dòng dưới nằm ở .nds-mark trong styles.css.
@@ -60,82 +61,31 @@ window.NDS = window.NDS || {};
   };
 
   /**
-   * Ô chỉnh số: − [số] +. Giữ nút thì chạy liên tục, bấm vào số để gõ, mũi tên lên/xuống cũng được.
-   * Trả về {el, input, minus, plus, set(value)}.
+   * Thanh kéo: onChange chạy ngay trong lúc kéo. Bấm đúp thì về giá trị mặc định def.
+   * Trả về {el, input, out, set(value)}; out là chỗ hiện số, đặt ở đâu tùy nơi dùng.
+   * Đang kéo thì không được gỡ hay gắn lại el (thanh sẽ tuột tay).
    */
-  NDS.stepper = function (min, max, step, unit, onChange) {
-    let value = min;
+  NDS.slider = function ({ min, max, step = 1, unit = '', def, onChange }) {
     const input = document.createElement('input');
-    input.type = 'text';
-    input.inputMode = 'numeric';
-    input.className = 'nds-step-input';
-    const show = () => (input.value = value + unit);
-    const commit = (v) => {
-      const next = Math.min(max, Math.max(min, Math.round(v)));
-      const changed = next !== value;
-      value = next;
-      show();
-      if (changed) onChange(value);
-    };
-    const button = (icon, dir) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'nds-step-btn';
-      b.append(NDS.icon(icon, 14, 2));
-      let timer = null;
-      let held = false;
-      const stop = () => {
-        clearTimeout(timer);
-        timer = null;
-      };
-      const run = () => {
-        held = true;
-        commit(value + dir * step);
-        timer = setTimeout(run, 60);
-      };
-      b.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
-        held = false;
-        stop();
-        timer = setTimeout(run, 400);
-      });
-      for (const type of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(type, stop);
-      b.addEventListener('click', () => {
-        if (!held) commit(value + dir * step);
-        held = false;
-      });
-      return b;
-    };
-    const typed = () => {
-      const n = parseFloat(input.value);
-      if (Number.isFinite(n)) commit(n);
-      else show();
-    };
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('change', typed);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') typed();
-      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        commit(value + (e.key === 'ArrowUp' ? step : -step));
-      }
-    });
-    const minus = button('minus', -1);
-    const plus = button('plus', 1);
+    Object.assign(input, { type: 'range', min, max, step });
     const el = document.createElement('span');
-    el.className = 'nds-step';
-    el.append(minus, input, plus);
-    return {
-      el,
-      input,
-      minus,
-      plus,
-      set(v) {
-        value = v;
-        // Đang gõ dở thì không ghi đè.
-        const root = input.getRootNode();
-        if (root.activeElement !== input) show();
-      },
+    el.className = 'nds-range';
+    el.append(input);
+    const out = document.createElement('span');
+    out.className = 'nds-num';
+    const set = (v) => {
+      input.value = v;
+      out.textContent = v + unit;
+      el.style.setProperty('--nds-p', ((v - min) / (max - min)) * 100 + '%');
     };
+    input.addEventListener('input', () => {
+      set(+input.value);
+      onChange(+input.value);
+    });
+    input.addEventListener('dblclick', () => {
+      set(def());
+      onChange(def());
+    });
+    return { el, input, out, set };
   };
 })();

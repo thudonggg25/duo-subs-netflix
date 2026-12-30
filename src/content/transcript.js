@@ -367,7 +367,7 @@ window.NDS = window.NDS || {};
         this.trackSig = sig;
         this.langSelects.forEach((sel, idx) => {
           const opts = [];
-          const auto = el('option', null, NDS.t('trAuto', { n: idx + 1 }) + (autoLabels[idx] ? ' · ' + autoLabels[idx] : ''));
+          const auto = el('option', null, NDS.t('trAuto') + (autoLabels[idx] ? ' · ' + autoLabels[idx] : ''));
           // Ngoài danh sách chỉ hiện tên ngôn ngữ cho gọn.
           auto.dataset.short = autoLabels[idx] || NDS.t('off');
           auto.value = 'auto';

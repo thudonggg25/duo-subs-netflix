@@ -39,14 +39,14 @@ window.NDS = window.NDS || {};
     }
   };
 
-  function hexToRgba(hex, alpha) {
+  NDS.rgba = function (hex, alpha) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
     const n = m ? parseInt(m[1], 16) : 0;
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-  }
+  };
 
   // Viền chữ giả lập bằng nhiều text-shadow (đẹp hơn -webkit-text-stroke, không ăn vào nét chữ).
-  function buildTextShadow(effect, color, fontPx) {
+  NDS.textShadow = function (effect, color, fontPx) {
     const w = Math.max(1, Math.round(fontPx * 0.06));
     if (effect === 'outline') {
       const shadows = [];
@@ -60,7 +60,7 @@ window.NDS = window.NDS || {};
       return `${w}px ${w}px ${w * 2}px ${color}, 0 0 ${w * 2}px ${color}`;
     }
     return 'none';
-  }
+  };
 
   function div(className, parent) {
     const el = document.createElement('div');
@@ -82,6 +82,7 @@ window.NDS = window.NDS || {};
       this.preview = false; // hiện chữ mẫu khi mở panel để dễ kéo đặt vị trí
       this.keys = BLOCKS.map(() => null); // tránh vẽ lại khi cue không đổi
       this.phonetic = BLOCKS.map(() => null);
+      this.names = ['', '', 'Pinyin']; // tên ngôn ngữ từng khối, hiện ở chữ mẫu và lúc đổi cỡ
       this.styles = NDS.DEFAULT_STYLES;
       this.layoutCfg = NDS.DEFAULT_LAYOUT;
       this.playerHeight = BASE_HEIGHT;
@@ -133,6 +134,28 @@ window.NDS = window.NDS || {};
       this.keys = BLOCKS.map(() => null); // buộc vẽ lại
     }
 
+    setNames(names) {
+      if (names.join('|') === this.names.join('|')) return;
+      this.names = names;
+      this.keys = BLOCKS.map(() => null);
+    }
+
+    /** Thứ tự các khối trên màn hình, từ trên xuống. */
+    order() {
+      return [...BLOCKS].sort((a, b) => this._displayed(a).y - this._displayed(b).y);
+    }
+
+    /** Vị trí mới của hai khối sau khi đổi chỗ cho nhau: [của a, của b]. */
+    swapped(a, b) {
+      let pa = this.styles[a].position;
+      let pb = this.styles[b].position;
+      // Lưu gần trùng nhau (đang được đẩy ra để khỏi chồng) thì lấy chỗ đang hiện, không thì đổi như không.
+      if (Math.abs(pa.y - pb.y) < 4) [pa, pb] = [this._displayed(a), this._displayed(b)];
+      this.lastMoved = null;
+      const copy = (p) => ({ x: round1(p.x), y: round1(p.y) });
+      return [copy(pb), copy(pa)];
+    }
+
     /** Nhận cài đặt mới (kiểu chữ, bố cục, chiều cao player) và áp dụng. */
     setModel(styles, layoutCfg, playerHeight) {
       this.styles = styles;
@@ -182,7 +205,7 @@ window.NDS = window.NDS || {};
       let lines = [];
       if (cues) for (const i of activeIdx) lines.push(...cues[i].lines);
       if (usePreview) {
-        const text = idx === PINYIN_BLOCK ? NDS.t('previewPinyin') : NDS.t('preview', { n: idx + 1 });
+        const text = idx === PINYIN_BLOCK ? NDS.t('previewPinyin') : NDS.t('preview', { name: this.names[idx] });
         lines = [[{ text, italic: false }]];
       }
 
@@ -220,10 +243,10 @@ window.NDS = window.NDS || {};
       const fontPx = (style.fontSize * this.playerHeight) / BASE_HEIGHT;
       block.style.setProperty('--nds-font-size', `${fontPx.toFixed(1)}px`);
       block.style.setProperty('--nds-color', style.color);
-      block.style.setProperty('--nds-shadow', buildTextShadow(style.effect, style.effectColor, fontPx));
+      block.style.setProperty('--nds-shadow', NDS.textShadow(style.effect, style.effectColor, fontPx));
       block.style.setProperty(
         '--nds-bg',
-        style.bgEnabled ? hexToRgba(style.bgColor, style.bgOpacity) : 'transparent'
+        style.bgEnabled ? NDS.rgba(style.bgColor, style.bgOpacity) : 'transparent'
       );
     }
 
@@ -441,10 +464,7 @@ window.NDS = window.NDS || {};
     _setFont(idx, size) {
       const next = clamp(Math.round(size), FONT_MIN, FONT_MAX);
       if (next !== this.styles[idx].fontSize) this.handlers.onFontSize(idx, next);
-      this._showReadout(
-        idx === PINYIN_BLOCK ? NDS.t('fontReadoutPinyin', { size: next }) : NDS.t('fontReadout', { n: idx + 1, size: next }),
-        true
-      );
+      this._showReadout(NDS.t('fontReadout', { name: this.names[idx], size: next }), true);
     }
 
     _enableWheel(block, idx) {

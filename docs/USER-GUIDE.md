@@ -41,7 +41,7 @@ The easiest way is to install from the Chrome Web Store, where the extension upd
 
 Open a title on Netflix, move the mouse to show the player controls, then click the DUO SUBS logo (two staggered bars, white and yellow) in the top-right corner.
 
-1. In the **Languages** tab, pick a language for **Subtitle 1** and **Subtitle 2**. Choose **Off** if you only want one.
+1. The preview in the **Subtitles** tab has two sample lines. Click each line and pick its **Language**. Choose **Off** if you only want one subtitle.
 2. Netflix's own subtitles hide automatically and DUO SUBS takes over.
 3. Click outside the panel to close it and keep watching.
 
@@ -59,15 +59,17 @@ Every change shows live on the video and is saved. While the panel is open, subt
 
 **In the panel**
 
-- **Text style** tab: pick **Subtitle 1**, **Subtitle 2** or **Pinyin** to style each line on its own: font size, text color, outline or shadow, background and opacity. Use **− / +** to change numbers (hold to go faster) or click the number to type.
-- Tip: while the panel is open, click a subtitle on the video to jump straight to its text style.
-- **Layout** tab, **Avoid overlapping**: when a long line wraps, the other subtitle moves out of the way; **Spacing** sets the minimum gap.
-- **Layout** tab, **Move above controls**: lifts subtitles when Netflix's player controls appear.
+- **Subtitles** tab: click a line in the preview to style it on its own. Drag the **A — A** slider for the font size (the text on the video changes while you drag), click a color dot for the text color, then pick **Plain / Outline / Shadow / Box** and its color.
+- The **⇅** button on the right edge of the preview swaps the two lines.
+- Double-click a slider to put it back to its default.
+- Tip: while the panel is open, click a subtitle on the video to select that line for editing.
+- **More** tab, **Avoid overlapping**: when a long line wraps, the other subtitle moves out of the way; **Space between lines** sets the minimum gap.
+- **More** tab, **Move above the controls**: lifts subtitles when Netflix's player controls appear.
 - **Reset to defaults** (bottom of the panel, asks first) restores styles and positions, keeping your chosen languages.
 
 ## Pinyin and Furigana
 
-Turn on the **Pinyin** switch right below Subtitle 2 in the panel; how it appears depends on which subtitles are on.
+Turn on the **Pinyin** switch in the **More** tab; how it appears depends on which subtitles are on.
 
 | You have on | Pinyin appears |
 | --- | --- |
@@ -78,19 +80,19 @@ Turn on the **Pinyin** switch right below Subtitle 2 in the panel; how it appear
 ![Pinyin above Chinese characters](images/3-viet-trung-pinyin.png)
 
 - The dropdown below the switch picks Simplified or Traditional Chinese; the default **Auto** prefers Simplified.
-- The separate Pinyin line can be dragged and resized like a normal subtitle; set its color and size under **Text style → Pinyin**.
+- The separate Pinyin line can be dragged and resized like a normal subtitle; to set its color and size, click the Pinyin line in the preview of the **Subtitles** tab.
 - If a title has no Chinese subtitles, Pinyin cannot be built and the panel says so.
 
-**Furigana** (hiragana above Japanese kanji): open **Text style**, pick Subtitle 1 or 2 and turn on **Furigana (Japanese)**. The first time takes a few seconds to load the dictionary.
+**Furigana** (hiragana above Japanese kanji): open the **Subtitles** tab, click the Japanese line and turn on **Furigana (Japanese)**. The first time takes a few seconds to load the dictionary.
 
 Readings come from a dictionary lookup, so they are occasionally wrong for characters with several readings or for names.
 
 ## Vietnamese voice-over
 
-Turn on **Vietnamese voice-over** in the **Languages** tab to hear the Vietnamese subtitles read aloud; the movie sound is lowered while reading. It needs a separate voice server (a computer with an NVIDIA card), see [tools/may-doc](../tools/may-doc/README.md) (in Vietnamese). Everything else works without it.
+Turn on **Vietnamese voice-over** in the **Voice-over** tab to hear the Vietnamese subtitles read aloud; the movie sound is lowered while reading. It needs a separate voice server (a computer with an NVIDIA card), see [tools/may-doc](../tools/may-doc/README.md) (in Vietnamese). Everything else works without it.
 
 - The first time, type the **Server address** (for example `ubu:5252`) and press Enter.
-- **Voice**, **Movie sound** and **Voice volume** are right below the switch.
+- **Voice** and two sliders are right below the switch: **Movie volume** (the movie while a line is being read) and **Voice-over volume**.
 - If a title has no Vietnamese subtitles, the panel says so.
 
 ## Bilingual transcript

@@ -41,7 +41,7 @@ Cách dễ nhất là cài từ Chrome Web Store, tiện ích sẽ tự cập nh
 
 Mở một phim trên Netflix, di chuột để hiện thanh điều khiển, rồi bấm logo DUO SUBS (hai gạch so le, trắng và vàng) ở góc trên bên phải.
 
-1. Trong tab **Ngôn ngữ**, chọn ngôn ngữ cho **Phụ đề 1** và **Phụ đề 2**. Chọn **Tắt** nếu chỉ muốn một phụ đề.
+1. Trong tab **Phụ đề**, khung xem trước có hai câu mẫu. Bấm từng câu rồi chọn **Ngôn ngữ** cho câu đó. Chọn **Tắt** nếu chỉ muốn một phụ đề.
 2. Phụ đề gốc của Netflix tự ẩn đi, thay bằng phụ đề của DUO SUBS.
 3. Bấm ra ngoài panel để đóng và xem tiếp.
 
@@ -59,15 +59,17 @@ Mọi chỉnh sửa hiện ngay trên phim và được lưu lại. Khi panel m�
 
 **Trong panel**
 
-- Tab **Kiểu chữ**: chọn **Phụ đề 1**, **Phụ đề 2** hoặc **Pinyin** để chỉnh riêng từng dòng: cỡ chữ, màu chữ, viền hoặc bóng, nền mờ và độ mờ. Bấm **− / +** để đổi số (giữ để chạy nhanh) hoặc bấm vào số để gõ.
-- Mẹo: khi panel đang mở, bấm vào một phụ đề trên phim là mở ngay kiểu chữ của phụ đề đó.
-- Tab **Bố cục**, **Tự tránh chồng chữ**: khi câu dài xuống dòng, phụ đề kia tự dịch ra; **Khoảng cách** đặt khoảng hở tối thiểu.
-- Tab **Bố cục**, **Né thanh điều khiển**: đẩy phụ đề lên khi thanh điều khiển của Netflix hiện ra.
+- Tab **Phụ đề**: bấm một câu trong khung xem trước để chỉnh riêng dòng đó. Kéo thanh **A — A** để đổi cỡ chữ (chữ trên phim đổi ngay lúc kéo), bấm chấm màu để đổi màu chữ, chọn một kiểu **Trơn / Viền / Bóng / Nền** và màu của kiểu đó.
+- Nút **⇅** ở mép phải khung xem trước đảo vị trí hai dòng.
+- Bấm đúp vào một thanh kéo để đưa nó về mặc định.
+- Mẹo: khi panel đang mở, bấm vào một phụ đề trên phim là chọn đúng dòng đó để chỉnh.
+- Tab **Khác**, **Tránh chồng chữ**: khi câu dài xuống dòng, phụ đề kia tự dịch ra; **Khoảng cách hai dòng** đặt khoảng hở tối thiểu.
+- Tab **Khác**, **Đẩy lên khi hiện thanh điều khiển**: phụ đề dịch lên khi thanh điều khiển của Netflix hiện ra.
 - **Đặt lại mặc định** (cuối panel, có hỏi lại) đưa kiểu chữ và vị trí về ban đầu, giữ nguyên ngôn ngữ đã chọn.
 
 ## Pinyin và Furigana
 
-Bật công tắc **Pinyin** ngay dưới Phụ đề 2 trong panel; cách hiện tự đổi theo phụ đề bạn đang bật.
+Bật công tắc **Pinyin** ở tab **Khác**; cách hiện tự đổi theo phụ đề bạn đang bật.
 
 | Bạn đang bật | Pinyin hiện thế nào |
 | --- | --- |
@@ -78,19 +80,19 @@ Bật công tắc **Pinyin** ngay dưới Phụ đề 2 trong panel; cách hiệ
 ![Pinyin nhỏ trên chữ Hán](images/3-viet-trung-pinyin.png)
 
 - Ô chọn dưới công tắc dùng để chọn bản giản thể hay phồn thể; mặc định **Tự động** ưu tiên giản thể.
-- Dòng Pinyin riêng kéo thả và cuộn đổi cỡ chữ như phụ đề thường; chỉnh màu và cỡ chữ ở tab **Kiểu chữ → Pinyin**.
+- Dòng Pinyin riêng kéo thả và cuộn đổi cỡ chữ như phụ đề thường; chỉnh màu và cỡ chữ ở tab **Phụ đề**, bấm dòng Pinyin trong khung xem trước.
 - Phim không có phụ đề tiếng Trung thì không tạo được Pinyin, panel sẽ báo.
 
-**Furigana** (chữ hiragana trên Kanji tiếng Nhật): vào tab **Kiểu chữ**, chọn Phụ đề 1 hoặc 2 rồi bật **Furigana (tiếng Nhật)**. Lần đầu bật cần vài giây để nạp từ điển.
+**Furigana** (chữ hiragana trên Kanji tiếng Nhật): vào tab **Phụ đề**, chọn dòng tiếng Nhật rồi bật **Furigana (tiếng Nhật)**. Lần đầu bật cần vài giây để nạp từ điển.
 
 Phiên âm do máy tra từ điển nên thỉnh thoảng sai với chữ đa âm hoặc tên riêng.
 
 ## Thuyết minh
 
-Bật công tắc **Thuyết minh** trong tab **Ngôn ngữ** để nghe đọc phụ đề tiếng Việt; tiếng phim tự nhỏ lại khi đọc. Chức năng này cần một máy đọc riêng (máy tính có card NVIDIA), cách dựng ở [tools/may-doc](../tools/may-doc/README.md). Chưa có máy đọc thì các chức năng khác vẫn dùng bình thường.
+Bật công tắc **Thuyết minh** trong tab **Thuyết minh** để nghe đọc phụ đề tiếng Việt; tiếng phim tự nhỏ lại khi đọc. Chức năng này cần một máy đọc riêng (máy tính có card NVIDIA), cách dựng ở [tools/may-doc](../tools/may-doc/README.md). Chưa có máy đọc thì các chức năng khác vẫn dùng bình thường.
 
 - Lần đầu bật, gõ **Địa chỉ máy đọc** (ví dụ `ubu:5252`) rồi nhấn Enter.
-- **Giọng đọc**, **Tiếng phim khi đọc** và **Âm lượng giọng** nằm ngay dưới công tắc.
+- **Giọng đọc** và hai thanh kéo nằm ngay dưới công tắc: **Âm lượng phim** (tiếng phim lúc đang có lời đọc) và **Âm lượng thuyết minh** (tiếng người đọc).
 - Phim không có phụ đề tiếng Việt thì không đọc được, panel sẽ báo.
 
 ## Khung câu thoại song ngữ

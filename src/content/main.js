@@ -69,6 +69,12 @@
       Settings.save();
       refreshUI();
     },
+    onSwap(a, b) {
+      const styles = Settings.data.styles;
+      [styles[a].position, styles[b].position] = overlay.swapped(a, b);
+      Settings.save();
+      applyStyles();
+    },
     onLayoutChange(patch) {
       Object.assign(Settings.data.layout, patch);
       Settings.save();
@@ -491,8 +497,16 @@
     );
     const plan = pinyinPlan();
     state.pinyin = plan;
+    const names = [trackLabel(0), trackLabel(1), 'Pinyin'];
+    overlay.setNames(names);
     menu.update({
       settings: Settings.data,
+      // Các dòng trên phim: 0, 1 = hai phụ đề, 2 = dòng Pinyin riêng.
+      lines: names.map((name, idx) => ({
+        name,
+        on: idx === 2 ? plan.mode === 'line' : !!state.selected[idx],
+        language: idx === 2 ? 'pinyin' : (trackById(state.selected[idx]) || {}).language || '',
+      })),
       tracks: state.tracks,
       selected: state.selected,
       trackStatus: state.trackStatus,
@@ -521,6 +535,7 @@
   function applyStyles() {
     const height = root.isConnected ? root.getBoundingClientRect().height : 0;
     overlay.setModel(Settings.data.styles, Settings.data.layout, height);
+    menu.setOrder(overlay.order());
   }
 
   // Nút nổi hiện/ẩn theo thanh điều khiển của Netflix; nếu không xác định được

@@ -1,5 +1,6 @@
 /*
- * menu.js — nút nổi trên player + panel cài đặt 3 tab (phong cách Nagi, xem styles.css).
+ * menu.js — nút nổi trên player + panel cài đặt 3 tab: Phụ đề (khung xem trước, bấm dòng nào chỉnh dòng đó),
+ * Thuyết minh, Khác (phong cách Nagi, xem styles.css).
  * Chỉ dựng giao diện và phát sự kiện; logic xử lý nằm ở main.js.
  * Mọi chữ hiển thị lấy qua NDS.t() để đổi được VIE/ENG ngay lập tức.
  */
@@ -33,19 +34,72 @@ window.NDS = window.NDS || {};
     return s;
   }
 
+  // Câu mẫu trong khung xem trước, theo ngôn ngữ của dòng. Không có trong bảng thì hiện tên ngôn ngữ.
+  const SAMPLES = {
+    en: 'Open it after dinner.',
+    vi: 'Ăn tối xong rồi mở nhé.',
+    zh: '吃完晚饭再打开吧。',
+    'zh-hant': '吃完晚飯再打開吧。',
+    ja: '夕食の後に開けよう。',
+    ko: '저녁 먹고 열어 보자.',
+    fr: 'On l’ouvre après dîner.',
+    es: 'Ábrelo después de cenar.',
+    de: 'Nach dem Essen öffnen.',
+    it: 'Lo apriamo dopo cena.',
+    pt: 'Abra depois do jantar.',
+    id: 'Buka setelah makan malam.',
+    pinyin: 'Chī wán wǎnfàn zài dǎkāi ba.',
+  };
+  function sampleOf(line) {
+    const lang = line.language.toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(lang)) return SAMPLES['zh-hant'];
+    return SAMPLES[lang] || SAMPLES[lang.split('-')[0]] || line.name;
+  }
+
+  const TEXT_COLORS = [
+    ['#ffffff', 'cWhite'],
+    ['#ffe066', 'cYellow'],
+    ['#8fd3ff', 'cSky'],
+    ['#9ae6a4', 'cGreen'],
+    ['#ffb26b', 'cOrange'],
+    ['#ff9ec4', 'cPink'],
+  ];
+  const EFFECT_COLORS = [
+    ['#000000', 'cBlack'],
+    ['#3a3f47', 'cGray'],
+    ['#8a1c22', 'cRed'],
+    ['#17386b', 'cNavy'],
+  ];
+  // Bốn kiểu chữ, chọn một: mỗi kiểu là một cặp effect + bgEnabled trong cài đặt.
+  const LOOKS = [
+    { id: 'none', key: 'effectNone', patch: { effect: 'none', bgEnabled: false } },
+    { id: 'outline', key: 'effectOutline', patch: { effect: 'outline', bgEnabled: false } },
+    { id: 'shadow', key: 'effectShadow', patch: { effect: 'shadow', bgEnabled: false } },
+    { id: 'box', key: 'effectBox', patch: { effect: 'none', bgEnabled: true } },
+  ];
+  // Bản cũ cho bật viền và nền cùng lúc: tính là Nền, chữ trên phim giữ nguyên tới khi chọn kiểu khác.
+  const lookOf = (s) => (s.bgEnabled ? 'box' : s.effect);
+
+  // Tô một phần tử đúng như phụ đề trên phim, thu về cỡ px.
+  function paint(el, s, px) {
+    el.style.color = s.color;
+    el.style.textShadow = NDS.textShadow(s.effect, s.effectColor, px);
+    el.style.background = s.bgEnabled ? NDS.rgba(s.bgColor, s.bgOpacity) : 'none';
+  }
+
   NDS.Menu = class {
     /**
      * handlers: {
      *   onToggleEnabled(bool), onSelectTrack(idx, trackId|null),
      *   onStyleChange(idx, patch), onLayoutChange(patch), onLanguageChange(lang),
-     *   onReset(), onOpenChange(bool), onToggleTranscript(),
+     *   onSwap(idxA, idxB), onReset(), onOpenChange(bool), onToggleTranscript(),
      *   onPinyinToggle(bool), onPinyinTrack('auto'|trackId)
      * }
      */
     constructor(handlers) {
       this.handlers = handlers;
       this.open = false;
-      this.styleTab = 0;
+      this.sel = 0; // dòng đang chỉnh: 0, 1 = hai phụ đề, 2 = dòng Pinyin riêng
       this.trackSignature = null; // null để lần update đầu tiên luôn dựng option (kể cả "Tắt")
       this.lastState = null;
       this.lang = null;
@@ -66,12 +120,11 @@ window.NDS = window.NDS || {};
       NDS.swallowPointerEvents(this.buttons);
 
       // ---- Điều khiển ----
-      this.tab = 'lang';
       this.enabledInput = this._switch('enable', (v) => this.handlers.onToggleEnabled(v));
 
       this.trackSelects = [0, 1].map((idx) => {
         const sel = h('select', { onchange: (e) => this.handlers.onSelectTrack(idx, e.target.value || null) });
-        return this._i18n(sel, 'sub', { n: idx + 1 }, 'aria-label');
+        return this._i18n(sel, 'language', null, 'aria-label');
       });
       this.trackStatus = [0, 1].map(() => h('div', { class: 'nds-status' }));
       this.movieStatus = h('div', { class: 'nds-status' });
@@ -83,15 +136,15 @@ window.NDS = window.NDS || {};
       this.pinyinStatus = h('div', { class: 'nds-sub' });
       this.pinyinSignature = null;
 
-      // Thuyết minh: công tắc + giọng, tiếng phim khi đọc, âm lượng giọng, địa chỉ máy đọc.
+      // Thuyết minh: công tắc + giọng, âm lượng phim lúc đang đọc, âm lượng lời đọc, địa chỉ máy đọc.
       const narr = (key) => (value) => this.handlers.onNarration({ [key]: value });
       this.narrInput = this._switch('narr', narr('enabled'));
       this.narrStatus = h('div', { class: 'nds-sub', 'aria-live': 'polite' });
       this.narrVoice = h('select', { onchange: (e) => narr('voice')(e.target.value) });
       this._i18n(this.narrVoice, 'narrVoice', null, 'aria-label');
       this.narrSignature = null;
-      this.narrDuck = this._stepper('narrDuck', 0, 100, 5, '%', (v) => narr('duck')(v / 100));
-      this.narrVolume = this._stepper('narrVolume', 10, 200, 10, '%', (v) => narr('volume')(v / 100));
+      this.narrDuck = this._slider('narrDuck', { min: 0, max: 100, step: 5, unit: '%', def: () => 25, onChange: (v) => narr('duck')(v / 100) });
+      this.narrVolume = this._slider('narrVolume', { min: 10, max: 200, step: 10, unit: '%', def: () => 100, onChange: (v) => narr('volume')(v / 100) });
       this.narrServer = h('input', {
         type: 'text',
         class: 'nds-text',
@@ -119,38 +172,41 @@ window.NDS = window.NDS || {};
         (v) => this.handlers.onLanguageChange(v),
         'nds-seg-small'
       );
-      this.styleSeg = this._segmented(
-        [0, 1, 2].map((i) => (i === 2 ? { value: i, key: 'pinyinTab' } : { value: i, key: 'styleTab', params: { n: i + 1 } })),
-        (v) => {
-          this.styleTab = v;
-          this._renderStyleFields();
-        }
-      );
 
-      const style = (key) => (value) => this.handlers.onStyleChange(this.styleTab, { [key]: value });
-      const color = (key, labelKey) =>
-        this._i18n(h('input', { type: 'color', class: 'nds-swatch', oninput: (e) => style(key)(e.target.value) }), labelKey, null, 'aria-label');
-      this.fields = {
-        fontSize: this._stepper('fontSize', 12, 64, 1, '', style('fontSize')),
-        color: color('color', 'color'),
-        effect: h('select', { onchange: (e) => style('effect')(e.target.value) }, [
-          this._i18n(h('option', { value: 'none' }), 'effectNone'),
-          this._i18n(h('option', { value: 'outline' }), 'effectOutline'),
-          this._i18n(h('option', { value: 'shadow' }), 'effectShadow'),
+      // ---- Tab Phụ đề: khung xem trước hai dòng, bấm dòng nào thì các ô bên dưới chỉnh dòng đó ----
+      const style = (patch) => this.handlers.onStyleChange(this.sel, patch);
+      this.samples = [0, 1, 2].map((idx) => {
+        const text = h('span', { class: 'nds-sample-text' });
+        const el = h('button', { type: 'button', class: 'nds-sample', onclick: () => this._select(idx) }, [text]);
+        return { el, text };
+      });
+      this.swapButton = this._i18n(
+        h('button', { type: 'button', class: 'nds-tool nds-swap', onclick: () => this.handlers.onSwap(...this._swapPair()) }, [
+          NDS.icon('swap', 18),
         ]),
-        effectColor: color('effectColor', 'effectColor'),
-        bgEnabled: this._switch('background', style('bgEnabled')),
-        bgColor: color('bgColor', 'bgColor'),
-        bgOpacity: this._stepper('opacity', 0, 100, 5, '%', (v) => style('bgOpacity')(v / 100)),
-        phonetic: this._switch('phonetic', style('phonetic')),
+        'swap',
+        null,
+        'title'
+      );
+      this.fields = {
+        fontSize: this._slider('fontSize', {
+          min: 12,
+          max: 64,
+          def: () => NDS.DEFAULT_STYLES[this.sel].fontSize,
+          onChange: (v) => style({ fontSize: v }),
+        }),
+        color: this._dots('color', TEXT_COLORS, (c) => style({ color: c })),
+        look: this._looks((patch) => style(patch)),
+        lookColor: this._dots('effectColor', EFFECT_COLORS, (c) => style(this._current().bgEnabled ? { bgColor: c } : { effectColor: c })),
+        bgOpacity: this._slider('opacity', { min: 0, max: 100, step: 5, unit: '%', def: () => 50, onChange: (v) => style({ bgOpacity: v / 100 }) }),
+        phonetic: this._switch('phonetic', (v) => style({ phonetic: v })),
       };
       const f = this.fields;
-      this._i18n(f.effect, 'effect', null, 'aria-label');
 
       const layout = (patch) => this.handlers.onLayoutChange(patch);
       this.layoutFields = {
         avoid: this._switch('avoidOverlap', (v) => layout({ avoidOverlap: v })),
-        gap: this._stepper('gap', 0, 40, 1, '', (v) => layout({ gap: v })),
+        gap: this._slider('gap', { min: 0, max: 40, def: () => NDS.DEFAULT_LAYOUT.gap, onChange: (v) => layout({ gap: v }) }),
         lift: this._switch('lift', (v) => layout({ liftWithControls: v })),
       };
       const L = this.layoutFields;
@@ -158,69 +214,60 @@ window.NDS = window.NDS || {};
       // Một dòng cài đặt: nhãn bên trái, điều khiển bên phải.
       const cell = (key, ...controls) =>
         h('div', { class: 'nds-cell' }, [this._i18n(h('span', { class: 'nds-cell-label' }), key), ...controls]);
-      // Ô "Aa" mang đúng màu chữ của phụ đề đó trên phim.
-      this.chips = ['Aa', 'Aa', 'pī'].map((text) => h('span', { class: 'nds-chip', 'aria-hidden': 'true' }, text));
-      const trackRow = (idx) =>
-        h('div', { class: 'nds-cell' }, [
-          this.chips[idx],
-          h('div', { class: 'nds-cell-body' }, [
-            this._i18n(h('div', { class: 'nds-sub' }), 'sub', { n: idx + 1 }),
-            NDS.pick(this.trackSelects[idx]),
-            this.trackStatus[idx],
+      // Công tắc kèm một dòng trạng thái dưới tên.
+      const switchCell = (key, status, input) =>
+        h('div', { class: 'nds-cell' }, [h('div', { class: 'nds-cell-body' }, [this._i18n(h('div'), key), status]), input.wrap]);
+      // Thanh kéo có tên và số ở trên.
+      const slideCell = (key, slider, icon) =>
+        h('div', { class: 'nds-slide' }, [
+          h('div', { class: 'nds-slide-head' }, [
+            icon ? NDS.icon(icon, 20) : null,
+            this._i18n(h('span', { class: 'nds-cell-label' }), key),
+            slider.out,
           ]),
+          slider.el,
         ]);
 
-      this.pinyinSourceCell = h('div', { class: 'nds-cell nds-cell-in' }, [
-        this._i18n(h('span', { class: 'nds-cell-label nds-sub' }), 'pinyinSource'),
-        NDS.pick(this.pinyinSelect),
-      ]);
-      const inner = (key, control) =>
-        h('div', { class: 'nds-cell nds-cell-in' }, [this._i18n(h('span', { class: 'nds-cell-label nds-sub' }), key), control]);
-      this.narrCells = [
-        inner('narrVoice', NDS.pick(this.narrVoice)),
-        inner('narrDuck', this.narrDuck.el),
-        inner('narrVolume', this.narrVolume.el),
-      ];
-      this.narrServerCell = inner('narrServer', this.narrServer);
-      this.gapCell = cell('gap', L.gap.el);
-      this.opacityCell = cell('opacity', f.bgOpacity.el);
+      this.trackPicks = this.trackSelects.map((sel) => NDS.pick(sel));
+      this.pinyinName = h('span', { class: 'nds-num' }, 'Pinyin');
+      this.lookColorRow = f.lookColor.el;
+      this.opacityCell = slideCell('opacity', f.bgOpacity);
       this.phoneticCell = cell('phonetic', f.phonetic.wrap);
+      this.pinyinSourceCell = cell('pinyinSource', NDS.pick(this.pinyinSelect));
+      this.narrCells = [
+        cell('narrVoice', NDS.pick(this.narrVoice)),
+        slideCell('narrDuck', this.narrDuck, 'film'),
+        slideCell('narrVolume', this.narrVolume, 'speech'),
+      ];
+      this.narrServerCell = cell('narrServer', this.narrServer);
+      this.gapCell = slideCell('gap', L.gap);
 
+      const letter = (size) => h('span', { class: 'nds-letter', style: `font-size:${size}px`, 'aria-hidden': 'true' }, 'A');
       this.pages = {
-        lang: h('div', { class: 'nds-page' }, [
-          trackRow(0),
-          trackRow(1),
-          h('div', { class: 'nds-cell' }, [
-            this.chips[2],
-            h('div', { class: 'nds-cell-body' }, [this._i18n(h('div'), 'pinyin'), this.pinyinStatus]),
-            this.pinyinInput.wrap,
-          ]),
-          this.pinyinSourceCell,
-          h('div', { class: 'nds-cell' }, [
-            h('span', { class: 'nds-chip', 'aria-hidden': 'true' }, [NDS.icon('voice')]),
-            h('div', { class: 'nds-cell-body' }, [this._i18n(h('div'), 'narr'), this.narrStatus]),
-            this.narrInput.wrap,
-          ]),
+        subs: h('div', { class: 'nds-page' }, [
+          h('div', { class: 'nds-preview' }, [...this.samples.map((x) => x.el), this.swapButton]),
+          cell('language', ...this.trackPicks, this.pinyinName),
+          ...this.trackStatus,
+          this.phoneticCell,
+          h('div', { class: 'nds-size' }, [letter(12), f.fontSize.el, letter(18), f.fontSize.out]),
+          f.color.el,
+          f.look.el,
+          this.lookColorRow,
+          this.opacityCell,
+        ]),
+        narr: h('div', { class: 'nds-page' }, [
+          switchCell('narr', this.narrStatus, this.narrInput),
           ...this.narrCells,
           this.narrServerCell,
         ]),
-        style: h('div', { class: 'nds-page' }, [
-          this.styleSeg.el,
-          cell('fontSize', f.fontSize.el),
-          cell('color', f.color),
-          cell('effect', NDS.pick(f.effect), f.effectColor),
-          cell('background', f.bgColor, f.bgEnabled.wrap),
-          this.opacityCell,
-          this.phoneticCell,
-        ]),
-        layout: h('div', { class: 'nds-page' }, [
-          cell('avoidOverlap', L.avoid.wrap),
-          this.gapCell,
-          cell('lift', L.lift.wrap),
+        more: h('div', { class: 'nds-page' }, [
+          switchCell('pinyin', this.pinyinStatus, this.pinyinInput),
+          this.pinyinSourceCell,
+          h('div', { class: 'nds-group' }, [cell('avoidOverlap', L.avoid.wrap), this.gapCell, cell('lift', L.lift.wrap)]),
         ]),
       };
-      this.tabButtons = Object.entries({ lang: 'tabLang', style: 'tabStyle', layout: 'tabLayout' }).map(([id, key]) => {
-        const b = h('button', { type: 'button', class: 'nds-tab', role: 'tab', onclick: () => this._setTab(id) });
+      this.tabButtons = Object.entries({ subs: 'tabSubs', narr: 'tabNarr', more: 'tabMore' }).map(([id, key]) => {
+        const b = h('button', { type: 'button', class: 'nds-seg-btn', role: 'tab', onclick: () => this._setTab(id) });
         b.dataset.tab = id;
         return this._i18n(b, key);
       });
@@ -279,8 +326,8 @@ window.NDS = window.NDS || {};
       this.panel = h('div', { class: 'nds-panel nds-hidden' }, [
         h('header', { class: 'nds-panel-header' }, [
           this._i18n(h('div', { class: 'nds-panel-title' }), 'title'),
-          this.langSeg.el,
           this.enabledInput.wrap,
+          this.langSeg.el,
           this._i18n(
             h('button', { type: 'button', class: 'nds-tool', onclick: () => this.setOpen(false) }, [NDS.icon('x')]),
             'close',
@@ -290,11 +337,11 @@ window.NDS = window.NDS || {};
         ]),
         this.updateBar,
         this.movieStatus,
-        h('div', { class: 'nds-tabs', role: 'tablist' }, this.tabButtons),
+        h('div', { class: 'nds-seg nds-tabs', role: 'tablist' }, this.tabButtons),
         ...Object.values(this.pages),
         h('footer', { class: 'nds-foot' }, [this.updateRow, this.footTools, this.resetAsk, this.diagText]),
       ]);
-      this._setTab('lang');
+      this._setTab('subs');
       NDS.swallowPointerEvents(this.panel);
       // Không để phím gõ trong panel kích hoạt phím tắt của Netflix (space = pause, f = fullscreen...).
       for (const type of ['keydown', 'keyup', 'keypress']) {
@@ -420,16 +467,78 @@ window.NDS = window.NDS || {};
       return input;
     }
 
-    _stepper(labelKey, min, max, step, unit, onChange) {
-      const s = NDS.stepper(min, max, step, unit, onChange);
+    _slider(labelKey, options) {
+      const s = NDS.slider(options);
       this._i18n(s.input, labelKey, null, 'aria-label');
-      this._i18n(s.minus, 'less', null, 'title');
-      this._i18n(s.plus, 'more', null, 'title');
       return s;
     }
 
+    /** Hàng chấm màu: các màu có sẵn + chấm cầu vồng mở bảng màu của máy. */
+    _dots(labelKey, colors, onPick) {
+      const dots = colors.map(([value, key]) => {
+        const b = h('button', { type: 'button', class: 'nds-dot', style: `--nds-c:${value}`, onclick: () => onPick(value) });
+        this._i18n(b, key, null, 'title');
+        return { value, b };
+      });
+      const input = h('input', { type: 'color', oninput: (e) => onPick(e.target.value) });
+      this._i18n(input, 'customColor', null, 'title');
+      const other = h('span', { class: 'nds-dot nds-dot-other' }, [input]);
+      const el = h('div', { class: 'nds-dots', role: 'group' }, [...dots.map((d) => d.b), other]);
+      this._i18n(el, labelKey, null, 'aria-label');
+      return {
+        el,
+        set(value) {
+          let known = false;
+          for (const d of dots) {
+            const on = d.value === value.toLowerCase();
+            known = known || on;
+            d.b.setAttribute('aria-pressed', String(on));
+          }
+          other.classList.toggle('nds-on', !known);
+          input.value = value;
+        },
+      };
+    }
+
+    /** Bốn ô Trơn / Viền / Bóng / Nền, chữ mẫu trong ô mang đúng màu của dòng đang chỉnh. */
+    _looks(onPick) {
+      const tiles = LOOKS.map((look) => {
+        const text = h('span', { class: 'nds-look-text', 'aria-hidden': 'true' }, 'Aa');
+        const b = h('button', { type: 'button', class: 'nds-look', onclick: () => onPick(look.patch) }, [
+          h('span', { class: 'nds-look-box' }, [text]),
+          this._i18n(h('span'), look.key),
+        ]);
+        return { look, b, text };
+      });
+      const el = h('div', { class: 'nds-looks', role: 'group' }, tiles.map((x) => x.b));
+      this._i18n(el, 'effect', null, 'aria-label');
+      return {
+        el,
+        set(s) {
+          for (const { look, b, text } of tiles) {
+            paint(text, { ...s, ...look.patch }, 18);
+            b.setAttribute('aria-pressed', String(look.id === lookOf(s)));
+          }
+        },
+      };
+    }
+
+    _current() {
+      return this.lastState.settings.styles[this.sel];
+    }
+
+    _select(idx) {
+      this.sel = idx;
+      this._renderStyleFields();
+    }
+
+    // Hai dòng sẽ đổi chỗ: hai dòng đang hiện (kể cả dòng Pinyin); hiện cả ba thì là hai phụ đề.
+    _swapPair() {
+      const on = [0, 1, 2].filter((i) => this.lastState.lines[i].on);
+      return on.length < 2 ? null : on.slice(0, 2);
+    }
+
     _setTab(id) {
-      this.tab = id;
       for (const b of this.tabButtons) b.setAttribute('aria-selected', String(b.dataset.tab === id));
       for (const [k, page] of Object.entries(this.pages)) page.hidden = k !== id;
       this.panel.scrollTop = 0;
@@ -475,9 +584,13 @@ window.NDS = window.NDS || {};
     /** Bấm vào một phụ đề trên phim khi panel đang mở → mở kiểu chữ của phụ đề đó. */
     showStyle(idx) {
       if (!this.open) return;
-      this.styleTab = idx;
-      this._setTab('style');
-      this._renderStyleFields();
+      this._setTab('subs');
+      this._select(idx);
+    }
+
+    /** Thứ tự các dòng trên phim, từ trên xuống; khung xem trước xếp theo. */
+    setOrder(order) {
+      this.samples.forEach((x, i) => (x.el.style.order = order.indexOf(i)));
     }
 
     setDiag(text) {
@@ -493,7 +606,7 @@ window.NDS = window.NDS || {};
     }
 
     /**
-     * state: { settings, tracks, selected:[id|null,id|null],
+     * state: { settings, tracks, selected:[id|null,id|null], lines:[{name, on, language} x3],
      *          trackStatus:[msg,msg], movieStatus:msg }  (msg = null | {key, params})
      */
     update(state) {
@@ -568,29 +681,47 @@ window.NDS = window.NDS || {};
       L.gap.set(layout.gap);
       this.gapCell.hidden = !layout.avoidOverlap;
       L.lift.checked = layout.liftWithControls;
-      this.chips.forEach((chip, i) => (chip.style.color = settings.styles[i].color));
       this._renderStyleFields();
     }
 
     _renderStyleFields() {
       if (!this.lastState) return;
-      this.styleSeg.set(this.styleTab);
-      const s = this.lastState.settings.styles[this.styleTab];
+      const { settings, lines } = this.lastState;
+      if (!lines[this.sel].on && this.sel === 2) this.sel = 0;
+
+      this.samples.forEach(({ el, text }, i) => {
+        const line = lines[i];
+        const s = settings.styles[i];
+        el.hidden = i === 2 && !line.on;
+        el.setAttribute('aria-pressed', String(i === this.sel));
+        const name = line.on ? line.name : NDS.t('off');
+        el.title = NDS.t('editLine', { name });
+        text.textContent = line.on ? sampleOf(line) : NDS.t('off');
+        text.classList.toggle('nds-muted', !line.on);
+        // Thu theo cỡ thật để kéo cỡ chữ là thấy ngay trong khung; phim phía sau mới là cỡ đúng.
+        const px = Math.min(21, Math.max(11, s.fontSize * 0.57));
+        text.style.fontSize = px + 'px';
+        if (line.on) paint(text, s, px);
+        else text.removeAttribute('style');
+      });
+      this.swapButton.disabled = !this._swapPair();
+
+      this.trackPicks.forEach((el, i) => (el.hidden = i !== this.sel));
+      this.trackStatus.forEach((el, i) => (el.hidden = i !== this.sel));
+      this.pinyinName.hidden = this.sel !== 2;
+
+      const s = this._current();
       const f = this.fields;
+      const look = lookOf(s);
       f.fontSize.set(s.fontSize);
-      f.color.value = s.color;
-      f.effect.value = s.effect;
-      NDS.syncPick(f.effect);
-      f.effectColor.value = s.effectColor;
-      f.effectColor.hidden = s.effect === 'none';
-      f.bgEnabled.checked = s.bgEnabled;
-      f.bgColor.value = s.bgColor;
-      f.bgColor.hidden = !s.bgEnabled;
+      f.color.set(s.color);
+      f.look.set(s);
+      f.lookColor.set(look === 'box' ? s.bgColor : s.effectColor);
+      this.lookColorRow.hidden = look === 'none';
       f.bgOpacity.set(Math.round(s.bgOpacity * 100));
-      this.opacityCell.hidden = !s.bgEnabled;
+      this.opacityCell.hidden = look !== 'box';
       f.phonetic.checked = !!s.phonetic;
-      // Tab Pinyin: không có mục Furigana.
-      this.phoneticCell.hidden = this.styleTab === 2;
+      this.phoneticCell.hidden = NDS.Phonetic.kind(lines[this.sel].language) !== 'ja';
     }
   };
 })();
