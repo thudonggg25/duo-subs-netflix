@@ -275,20 +275,12 @@ html.nds-hide-native .player-timedtext-text-container {
   opacity: 1;
   margin: 0 4px 0 8px;
 }
-/* Khung trước của logo: vàng lúc nghỉ, theo màu chữ khi panel đang mở */
+/* Dòng dưới của logo: vàng lúc nghỉ, theo màu chữ khi panel đang mở */
 .nds-root .nds-mark {
-  fill: var(--nds-second);
-  stroke: none;
-}
-.nds-root .nds-mark-line {
-  stroke: #12151b;
-  stroke-width: 1.7;
+  stroke: var(--nds-second);
 }
 .nds-root .nds-open .nds-mark {
-  fill: currentColor;
-}
-.nds-root .nds-open .nds-mark-line {
-  stroke: var(--nds-on);
+  stroke: currentColor;
 }
 /* Chấm đỏ khi có bản mới */
 .nds-button.nds-has-update::after {

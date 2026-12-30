@@ -53,7 +53,7 @@ window.NDS = window.NDS || {};
 
       // ---- Nút nổi: một thanh liền gồm Câu thoại + DUO SUBS ----
       this.button = h('button', { class: 'nds-button', type: 'button', onclick: () => this.setOpen(!this.open) }, [
-        NDS.icon('subs', 24, 2),
+        NDS.icon('subs', 24, 3.8),
         h('span', { class: 'nds-button-text' }, 'DUO SUBS'),
       ]);
       this._i18n(this.button, 'title', null, 'title');

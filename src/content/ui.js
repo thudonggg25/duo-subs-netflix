@@ -19,12 +19,9 @@ window.NDS = window.NDS || {};
     minus: '<path d="M5 12h14" />',
     plus: '<path d="M5 12h14" /> <path d="M12 5v14" />',
     pulse: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
-    // Icon nổi: logo DUO SUBS (hai khung thoại chồng nhau, khung sau trắng, khung trước vàng) và
-    // danh sách câu có mốc. Màu khung trước lấy từ --nds-mark / --nds-mark-ink trong styles.css.
-    subs:
-      '<path d="M6.5 14.2h-.7a2.8 2.8 0 0 1-2.8-2.8V7.3a2.8 2.8 0 0 1 2.8-2.8h8.4A2.8 2.8 0 0 1 17 7.3"/>' +
-      '<rect class="nds-mark" x="8.2" y="9.6" width="13" height="10" rx="2.8"/>' +
-      '<path class="nds-mark-line" d="M11.6 14.6h6.2"/>',
+    // Icon nổi: logo DUO SUBS (hai dòng phụ đề so le, dòng trên trắng, dòng dưới vàng) và
+    // danh sách câu có mốc. Màu dòng dưới nằm ở .nds-mark trong styles.css.
+    subs: '<path d="M4 8.6h11"/><path class="nds-mark" d="M9 15.4h11"/>',
     lines: '<path d="M3.5 5.5h.01M8 5.5h12.5M3.5 12h.01M8 12h9M3.5 18.5h.01M8 18.5h12.5"/>',
   };
 

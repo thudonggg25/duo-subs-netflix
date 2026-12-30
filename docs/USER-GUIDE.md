@@ -39,7 +39,7 @@ The easiest way is to install from the Chrome Web Store, where the extension upd
 
 ## Quick start
 
-Open a title on Netflix, move the mouse to show the player controls, then click the DUO SUBS logo (two overlapping captions, white and yellow) in the top-right corner.
+Open a title on Netflix, move the mouse to show the player controls, then click the DUO SUBS logo (two staggered bars, white and yellow) in the top-right corner.
 
 1. In the **Languages** tab, pick a language for **Subtitle 1** and **Subtitle 2**. Choose **Off** if you only want one.
 2. Netflix's own subtitles hide automatically and DUO SUBS takes over.

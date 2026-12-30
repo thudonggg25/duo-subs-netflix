@@ -39,7 +39,7 @@ Cách dễ nhất là cài từ Chrome Web Store, tiện ích sẽ tự cập nh
 
 ## Bắt đầu nhanh
 
-Mở một phim trên Netflix, di chuột để hiện thanh điều khiển, rồi bấm logo DUO SUBS (hai khung thoại chồng nhau, trắng và vàng) ở góc trên bên phải.
+Mở một phim trên Netflix, di chuột để hiện thanh điều khiển, rồi bấm logo DUO SUBS (hai gạch so le, trắng và vàng) ở góc trên bên phải.
 
 1. Trong tab **Ngôn ngữ**, chọn ngôn ngữ cho **Phụ đề 1** và **Phụ đề 2**. Chọn **Tắt** nếu chỉ muốn một phụ đề.
 2. Phụ đề gốc của Netflix tự ẩn đi, thay bằng phụ đề của DUO SUBS.
