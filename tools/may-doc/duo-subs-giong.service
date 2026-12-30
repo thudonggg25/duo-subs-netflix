@@ -1,0 +1,13 @@
+[Unit]
+Description=May doc thuyet minh cho DUO SUBS
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/projects/duo-subs-giong
+Environment=HF_HUB_OFFLINE=1
+ExecStart=%h/projects/duo-subs-giong/.venv/bin/python may_doc.py --host <địa chỉ máy> --port 5252
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -85,6 +85,14 @@ Turn on the **Pinyin** switch right below Subtitle 2 in the panel; how it appear
 
 Readings come from a dictionary lookup, so they are occasionally wrong for characters with several readings or for names.
 
+## Vietnamese voice-over
+
+Turn on **Vietnamese voice-over** in the **Languages** tab to hear the Vietnamese subtitles read aloud; the movie sound is lowered while reading. It needs a separate voice server (a computer with an NVIDIA card), see [tools/may-doc](../tools/may-doc/README.md) (in Vietnamese). Everything else works without it.
+
+- The first time, type the **Server address** (for example `ubu:5252`) and press Enter.
+- **Voice**, **Movie sound** and **Voice volume** are right below the switch.
+- If a title has no Vietnamese subtitles, the panel says so.
+
 ## Bilingual transcript
 
 Click the list icon next to the DUO SUBS button (or press T) to open the transcript: each line shows both languages, one above the other, and the current line is highlighted and follows the video.
@@ -131,7 +139,7 @@ To report a problem, open the panel, click **Diagnostics** at the bottom of the 
 DUO SUBS does not collect, send or sell any of your data. Details: [PRIVACY.md](../PRIVACY.md).
 
 - Settings (chosen languages, styles, positions) are stored only in Chrome on your computer.
-- The extension only runs on netflix.com and only downloads subtitle files from Netflix's servers (nflxvideo.net).
+- The extension only runs on netflix.com and only downloads subtitle files from Netflix's servers (nflxvideo.net). Only when you turn on the voice-over, the Vietnamese subtitle text is sent to the voice server you entered.
 - No ads, no account, no servers of its own.
 
 DUO SUBS is an independent project, not affiliated with Netflix. Feedback and bug reports: Telegram [@calm52hz](https://t.me/calm52hz).

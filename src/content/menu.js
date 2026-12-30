@@ -83,6 +83,34 @@ window.NDS = window.NDS || {};
       this.pinyinStatus = h('div', { class: 'nds-sub' });
       this.pinyinSignature = null;
 
+      // Thuyết minh: công tắc + giọng, tiếng phim khi đọc, âm lượng giọng, địa chỉ máy đọc.
+      const narr = (key) => (value) => this.handlers.onNarration({ [key]: value });
+      this.narrInput = this._switch('narr', narr('enabled'));
+      this.narrStatus = h('div', { class: 'nds-sub', 'aria-live': 'polite' });
+      this.narrVoice = h('select', { onchange: (e) => narr('voice')(e.target.value) });
+      this._i18n(this.narrVoice, 'narrVoice', null, 'aria-label');
+      this.narrSignature = null;
+      this.narrDuck = this._stepper('narrDuck', 0, 100, 5, '%', (v) => narr('duck')(v / 100));
+      this.narrVolume = this._stepper('narrVolume', 10, 200, 10, '%', (v) => narr('volume')(v / 100));
+      this.narrServer = h('input', {
+        type: 'text',
+        class: 'nds-text',
+        spellcheck: 'false',
+        autocomplete: 'off',
+        onchange: (e) => {
+          // Gõ gọn "ubu:5252" cũng được.
+          const raw = e.target.value.trim();
+          let url = null;
+          try {
+            url = new URL(/^https?:\/\//i.test(raw) ? raw : 'http://' + raw);
+          } catch (err) {}
+          if (raw && url) narr('server')(url.origin);
+          e.target.value = this.lastState.settings.narration.server.replace(/^http:\/\//, '');
+        },
+        onkeydown: (e) => e.key === 'Enter' && e.target.blur(),
+      });
+      this._i18n(this.narrServer, 'narrServer', null, 'aria-label');
+
       this.langSeg = this._segmented(
         [
           { value: 'en', text: 'EN' },
@@ -146,6 +174,14 @@ window.NDS = window.NDS || {};
         this._i18n(h('span', { class: 'nds-cell-label nds-sub' }), 'pinyinSource'),
         NDS.pick(this.pinyinSelect),
       ]);
+      const inner = (key, control) =>
+        h('div', { class: 'nds-cell nds-cell-in' }, [this._i18n(h('span', { class: 'nds-cell-label nds-sub' }), key), control]);
+      this.narrCells = [
+        inner('narrVoice', NDS.pick(this.narrVoice)),
+        inner('narrDuck', this.narrDuck.el),
+        inner('narrVolume', this.narrVolume.el),
+      ];
+      this.narrServerCell = inner('narrServer', this.narrServer);
       this.gapCell = cell('gap', L.gap.el);
       this.opacityCell = cell('opacity', f.bgOpacity.el);
       this.phoneticCell = cell('phonetic', f.phonetic.wrap);
@@ -160,6 +196,13 @@ window.NDS = window.NDS || {};
             this.pinyinInput.wrap,
           ]),
           this.pinyinSourceCell,
+          h('div', { class: 'nds-cell' }, [
+            h('span', { class: 'nds-chip', 'aria-hidden': 'true' }, [NDS.icon('voice')]),
+            h('div', { class: 'nds-cell-body' }, [this._i18n(h('div'), 'narr'), this.narrStatus]),
+            this.narrInput.wrap,
+          ]),
+          ...this.narrCells,
+          this.narrServerCell,
         ]),
         style: h('div', { class: 'nds-page' }, [
           this.styleSeg.el,
@@ -497,6 +540,27 @@ window.NDS = window.NDS || {};
       NDS.syncPick(this.pinyinSelect);
       this.pinyinSourceCell.hidden = !settings.pinyin.enabled || !zh.length;
       this.pinyinStatus.textContent = NDS.tm(state.pinyinStatus);
+
+      const n = settings.narration;
+      const voices = state.narrVoices || [];
+      const vsig = this.lang + '|' + voices.map((v) => v.name).join('|');
+      if (vsig !== this.narrSignature) {
+        this.narrSignature = vsig;
+        this.narrVoice.textContent = '';
+        this.narrVoice.append(h('option', { value: '' }, NDS.t('narrVoiceAuto')));
+        for (const v of voices) this.narrVoice.append(h('option', { value: v.name, 'data-short': v.name }, v.about ? `${v.name} (${v.about})` : v.name));
+      }
+      this.narrInput.checked = n.enabled;
+      this.narrStatus.textContent = NDS.tm(state.narrStatus);
+      this.narrVoice.value = n.voice;
+      if (this.narrVoice.selectedIndex < 0) this.narrVoice.value = '';
+      NDS.syncPick(this.narrVoice);
+      this.narrDuck.set(Math.round(n.duck * 100));
+      this.narrVolume.set(Math.round(n.volume * 100));
+      for (const c of this.narrCells) c.hidden = !n.enabled || !voices.length;
+      // Địa chỉ máy đọc chỉ hiện khi chưa nối được.
+      this.narrServerCell.hidden = !n.enabled || !(state.narrOffline || document.activeElement === this.narrServer);
+      if (document.activeElement !== this.narrServer) this.narrServer.value = n.server.replace(/^http:\/\//, '');
 
       const layout = settings.layout;
       const L = this.layoutFields;

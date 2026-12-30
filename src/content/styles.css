@@ -568,6 +568,16 @@ html.nds-hide-native .player-timedtext-text-container {
   font-weight: 600;
 }
 
+/* Ô gõ chữ một dòng */
+.nds-root .nds-text {
+  width: 150px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--nds-soft);
+  font-weight: 500;
+}
+
 /* Ô màu */
 .nds-root .nds-swatch {
   flex: none;

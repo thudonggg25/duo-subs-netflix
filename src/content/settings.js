@@ -89,6 +89,9 @@ window.NDS = window.NDS || {};
     // - track: nguồn chữ Hán khi không có phụ đề tiếng Trung nào đang bật: 'auto' | {language, kind}.
     // Cách hiện tự đổi theo phụ đề đang bật (xem main.js → pinyinPlan).
     pinyin: { enabled: false, track: 'auto' },
+    // Thuyết minh: đọc phụ đề tiếng Việt bằng máy đọc riêng (tools/may-doc).
+    // - voice: tên giọng ('' = giọng mặc định của máy đọc). - duck: tiếng phim còn lại khi đang đọc.
+    narration: { enabled: false, voice: '', duck: 0.25, volume: 1, server: 'http://127.0.0.1:5252' },
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));

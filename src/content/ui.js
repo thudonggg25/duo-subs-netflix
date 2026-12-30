@@ -18,6 +18,7 @@ window.NDS = window.NDS || {};
     down: '<path d="m6 9 6 6 6-6" />',
     minus: '<path d="M5 12h14" />',
     plus: '<path d="M5 12h14" /> <path d="M12 5v14" />',
+    voice: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />',
     pulse: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
     // Icon nổi: logo DUO SUBS (hai dòng phụ đề so le, dòng trên trắng, dòng dưới vàng) và
     // danh sách câu có mốc. Màu dòng dưới nằm ở .nds-mark trong styles.css.

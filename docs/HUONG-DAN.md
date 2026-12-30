@@ -85,6 +85,14 @@ Bật công tắc **Pinyin** ngay dưới Phụ đề 2 trong panel; cách hiệ
 
 Phiên âm do máy tra từ điển nên thỉnh thoảng sai với chữ đa âm hoặc tên riêng.
 
+## Thuyết minh
+
+Bật công tắc **Thuyết minh** trong tab **Ngôn ngữ** để nghe đọc phụ đề tiếng Việt; tiếng phim tự nhỏ lại khi đọc. Chức năng này cần một máy đọc riêng (máy tính có card NVIDIA), cách dựng ở [tools/may-doc](../tools/may-doc/README.md). Chưa có máy đọc thì các chức năng khác vẫn dùng bình thường.
+
+- Lần đầu bật, gõ **Địa chỉ máy đọc** (ví dụ `ubu:5252`) rồi nhấn Enter.
+- **Giọng đọc**, **Tiếng phim khi đọc** và **Âm lượng giọng** nằm ngay dưới công tắc.
+- Phim không có phụ đề tiếng Việt thì không đọc được, panel sẽ báo.
+
 ## Khung câu thoại song ngữ
 
 Bấm icon danh sách cạnh nút DUO SUBS (hoặc phím T) để mở khung câu thoại: mỗi câu hiện hai ngôn ngữ trên dưới, câu đang chiếu được tô sáng và tự cuộn theo phim.
@@ -131,7 +139,7 @@ Khi cần báo lỗi, mở panel, bấm **Chẩn đoán** ở cuối panel và c
 DUO SUBS không thu thập, không gửi đi và không bán bất kỳ dữ liệu nào của bạn. Chi tiết: [PRIVACY.md](../PRIVACY.md).
 
 - Cài đặt (ngôn ngữ đã chọn, kiểu chữ, vị trí) chỉ lưu trong Chrome trên máy của bạn.
-- Tiện ích chỉ chạy trên netflix.com và chỉ tải file phụ đề từ máy chủ của Netflix (nflxvideo.net).
+- Tiện ích chỉ chạy trên netflix.com và chỉ tải file phụ đề từ máy chủ của Netflix (nflxvideo.net). Riêng khi bạn bật thuyết minh, lời phụ đề tiếng Việt được gửi tới máy đọc bạn đã nhập.
 - Không có quảng cáo, không có tài khoản, không có máy chủ riêng.
 
 DUO SUBS là dự án cá nhân, không liên kết với Netflix. Góp ý và báo lỗi qua Telegram [@calm52hz](https://t.me/calm52hz).

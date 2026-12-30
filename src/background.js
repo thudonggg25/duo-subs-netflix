@@ -31,6 +31,35 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 /*
+ * Thuyết minh: gọi máy đọc riêng (tools/may-doc) hộ trang Netflix, vì trang https không gọi thẳng
+ * địa chỉ http được. Tiện ích không xin quyền với địa chỉ này nên Chrome vẫn áp luật CORS: chỉ đọc
+ * được máy chủ tự cho phép tiện ích, không thành proxy tải URL tuỳ ý.
+ */
+async function callVoiceServer(msg) {
+  const post = msg.type === 'NDS_TTS';
+  const r = await fetch(new URL(post ? '/tts' : '/voices', msg.server), {
+    method: post ? 'POST' : 'GET',
+    headers: post ? { 'content-type': 'application/json' } : {},
+    body: post ? JSON.stringify(msg.body) : undefined,
+    credentials: 'omit',
+    signal: AbortSignal.timeout(post ? 60000 : 8000),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  if (!post) return { ok: true, voices: (await r.json()).voices };
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { ok: true, base64: btoa(bin) };
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || (msg.type !== 'NDS_TTS' && msg.type !== 'NDS_VOICES')) return false;
+  if (!sender.url || !sender.url.startsWith('https://www.netflix.com/')) return false;
+  callVoiceServer(msg).then(sendResponse, (e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
+  return true;
+});
+
+/*
  * Kiểm tra bản mới.
  *  - Cài từ Chrome Web Store (manifest có update_url): hỏi Chrome qua requestUpdateCheck,
  *    Chrome tự tải bản mới; bấm "Cập nhật ngay" thì chrome.runtime.reload() để áp dụng.

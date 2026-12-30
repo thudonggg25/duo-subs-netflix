@@ -45,6 +45,7 @@
         "src/content/subtitles.js",
         "src/content/ui.js",
         "src/content/overlay.js",
+        "src/content/narrator.js",
         "src/content/menu.js",
         "src/content/transcript.js",
         "src/content/main.js"

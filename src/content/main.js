@@ -101,6 +101,11 @@
       Settings.save();
       refreshUI();
     },
+    onNarration(patch) {
+      Object.assign(Settings.data.narration, patch);
+      Settings.save();
+      refreshUI();
+    },
     onPinyinTrack(value) {
       const track = value && value !== 'auto' ? trackById(value) : null;
       Settings.data.pinyin.track = track ? { language: track.language, kind: track.kind } : 'auto';
@@ -108,6 +113,8 @@
       refreshUI();
     },
   });
+
+  const narrator = new NDS.Narrator(() => refreshUI());
 
   // Khung "Câu thoại" song ngữ.
   const transcript = new NDS.Transcript({
@@ -235,6 +242,26 @@
     plan.cues = cuesFor(track);
     if (!plan.cues) plan.status = { key: 'pinyinLoading' };
     return plan;
+  }
+
+  // ---------- Thuyết minh ----------
+  let narrSource = null; // cue đang dùng để dựng lời đọc
+
+  // Lời đọc lấy từ phụ đề tiếng Việt của phim, không phụ thuộc phụ đề đang hiện. Trả về dòng trạng thái cho panel.
+  function updateNarration() {
+    const on = Settings.data.enabled && Settings.data.narration.enabled;
+    const track = on ? resolvePref({ language: 'vi', kind: 'subtitles' }) : null;
+    const cues = track ? cuesFor(track) : null;
+    if (cues !== narrSource) {
+      narrSource = cues;
+      narrator.setLines(NDS.narrationLines(cues));
+    }
+    if (!Settings.data.narration.enabled) return { key: 'narrOffHint' };
+    if (!on) return { key: 'narrMasterOff' };
+    if (state.tracksLoaded && !track) return { key: 'narrNoVi' };
+    if (narrator.status === 'offline') return { key: 'narrOffline' };
+    if (narrator.status === 'ready') return { key: 'narrOn' };
+    return state.tracksLoaded ? { key: 'narrConnecting' } : null;
   }
 
   function updateTranscript() {
@@ -473,6 +500,9 @@
       zhTracks: zhTracks(),
       pinyinValue: Settings.data.pinyin.track === 'auto' ? 'auto' : (resolvePref(Settings.data.pinyin.track) || {}).id || 'auto',
       pinyinStatus: plan.status,
+      narrStatus: updateNarration(),
+      narrOffline: narrator.status === 'offline',
+      narrVoices: narrator.voices,
     });
     transcript.applyLanguage();
     updateTranscript();
@@ -536,6 +566,7 @@
   const timers = [];
   function teardown() {
     dead = true;
+    narrator.stop();
     timers.forEach(clearInterval);
     window.removeEventListener('message', onPageMessage);
     root.remove();
@@ -550,6 +581,7 @@
     const video = state.movieId ? document.querySelector('video') : null;
     if (video !== state.video) {
       state.video = video;
+      narrator.setVideo(video);
       refreshUI();
     }
     if (!video) {
@@ -590,6 +622,7 @@
     const video = state.video;
     if (!video || !root.isConnected) return;
     const t = video.currentTime;
+    narrator.tick(t, Settings.data.narration, Settings.data.enabled && Settings.data.narration.enabled);
     transcript.update(t);
     if (!Settings.data.enabled) return;
     for (const idx of [0, 1]) {

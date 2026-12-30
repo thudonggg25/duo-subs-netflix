@@ -53,7 +53,11 @@ Cài thủ công từ mã nguồn:
   - Chỉ áp dụng cho track tiếng Trung (`zh…`, `yue`) và tiếng Nhật (`ja`); ngôn ngữ khác hiện bình thường.
   - Từ điển tiếng Nhật (~17 MB, nằm sẵn trong extension) chỉ được nạp lần đầu cần dùng, mất vài giây; trong lúc đó chữ hiện không phiên âm.
   - Phiên âm do máy tra từ điển nên đôi khi sai với chữ đa âm (nhất là tiếng Trung phồn thể) hoặc tên riêng.
-- **Phím tắt Shift+D**: bật/tắt phụ đề kép.
+- **Thuyết minh** (tab Ngôn ngữ, mặc định tắt): đọc phụ đề tiếng Việt thành tiếng, nhỏ tiếng phim khi đọc. Cần một máy đọc riêng, cách dựng ở [tools/may-doc](tools/may-doc/README.md).
+  - Không phụ thuộc hai phụ đề đang hiện; phim không có phụ đề tiếng Việt thì panel báo.
+  - Câu dài hơn thời gian trên phim thì đọc nhanh hơn cho vừa (tối đa 1,6 lần); vẫn không vừa thì câu sau đọc nối, trễ quá thì bỏ.
+  - Tự chỉnh âm lượng phim trong lúc đang đọc thì tiện ích giữ mức bạn vừa chỉnh.
+- **Phím tắt Shift+D**: bật/tắt phụ đề kép, gồm cả thuyết minh.
 - **Đặt lại mặc định** (cuối panel, hỏi lại trước khi làm): đưa kiểu chữ, vị trí, bố cục và vị trí/độ mờ khung câu thoại về mặc định (giữ nguyên lựa chọn ngôn ngữ).
 - **Chẩn đoán** (cuối panel): phiên bản, trạng thái bắt manifest, và nguồn của từng phụ đề (track id, định dạng, máy chủ CDN của Netflix).
 
@@ -72,6 +76,8 @@ netflix-dual-subs/
 ├── README.md
 ├── PRIVACY.md               Chính sách quyền riêng tư (dùng cho Chrome Web Store)
 ├── LICENSE
+├── tools/may-doc/           Máy đọc thuyết minh (chạy trên máy có card NVIDIA, không nằm trong tiện ích)
+├── tests/thuyet-minh/       Test thuyết minh: don-vi.mjs (đồng hồ giả), e2e.mjs (Chromium, cần Playwright)
 ├── icons/                   Logo (logo.svg) và icon 16/32/48/128 px
 ├── docs/                    Hướng dẫn sử dụng + ảnh minh hoạ
 └── src/
@@ -88,6 +94,7 @@ netflix-dual-subs/
         ├── subtitles.js     Tải + cache phụ đề, tìm cue đang hiển thị bằng tìm kiếm nhị phân
         ├── ui.js            Icon (lucide, ISC) và thành phần dùng chung: ô chọn, ô chỉnh số − / +
         ├── overlay.js       Lớp hiển thị 2 khối phụ đề: kéo riêng + đường căn/hít, tránh chồng chữ, đổi cỡ chữ trên màn hình
+        ├── narrator.js      Thuyết minh: ghép câu, tải tiếng trước, đọc theo phim, hạ tiếng phim
         ├── menu.js          Nút nổi + panel cài đặt 3 tab, nút EN/VIE
         ├── transcript.js    Khung "Câu thoại" song ngữ, ghép 2 phụ đề theo thời gian
         ├── phonetic.js      Phiên âm Pinyin (pinyin-pro) / Furigana (kuromoji), hiển thị bằng <ruby>
