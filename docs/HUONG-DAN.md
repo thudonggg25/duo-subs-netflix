@@ -34,18 +34,18 @@ Cách dễ nhất là cài từ Chrome Web Store, tiện ích sẽ tự cập nh
 
 **Cập nhật:** cuối panel có dòng phiên bản, cho biết bạn đã dùng bản mới nhất hay chưa; khi có bản mới, nút DUO SUBS hiện chấm đỏ.
 
-- Cài từ Chrome Web Store: Chrome tự cập nhật; muốn lên ngay thì bấm **Cập nhật ngay** ở cuối panel.
+- Cài từ Chrome Web Store: Chrome tự cập nhật; muốn lên ngay thì bấm **Cập nhật ngay** trên dải vàng ở đầu panel.
 - Cài thủ công: bấm **Tải bản mới**, giải nén đè lên thư mục cũ, bấm nút tải lại (↻) của DUO SUBS trong `chrome://extensions`, rồi F5 trang Netflix.
 
 ## Bắt đầu nhanh
 
-Mở một phim trên Netflix, di chuột để hiện thanh điều khiển, rồi bấm icon phụ đề ở góc trên bên phải (rê chuột vào sẽ hiện chữ **DUO SUBS**).
+Mở một phim trên Netflix, di chuột để hiện thanh điều khiển, rồi bấm logo DUO SUBS (hai khung thoại chồng nhau, trắng và vàng) ở góc trên bên phải.
 
-1. Trong cột **Ngôn ngữ phụ đề**, chọn ngôn ngữ cho **Phụ đề 1** và **Phụ đề 2**. Chọn **Tắt** nếu chỉ muốn một phụ đề.
+1. Trong tab **Ngôn ngữ**, chọn ngôn ngữ cho **Phụ đề 1** và **Phụ đề 2**. Chọn **Tắt** nếu chỉ muốn một phụ đề.
 2. Phụ đề gốc của Netflix tự ẩn đi, thay bằng phụ đề của DUO SUBS.
 3. Bấm ra ngoài panel để đóng và xem tiếp.
 
-Lựa chọn ngôn ngữ được nhớ cho các phim sau. Nếu phim không có ngôn ngữ đã chọn, panel sẽ báo. Công tắc **Bật phụ đề kép** (hoặc phím Shift+D) tắt nhanh toàn bộ để quay lại phụ đề thường của Netflix. Nút **EN / VIE** ở đầu panel đổi ngôn ngữ giao diện.
+Lựa chọn ngôn ngữ được nhớ cho các phim sau. Nếu phim không có ngôn ngữ đã chọn, panel sẽ báo. Công tắc ở đầu panel (hoặc phím Shift+D) tắt nhanh toàn bộ để quay lại phụ đề thường của Netflix. Nút **EN / VIE** ở đầu panel đổi ngôn ngữ giao diện.
 
 ## Tuỳ chỉnh hiển thị
 
@@ -57,12 +57,13 @@ Mọi chỉnh sửa hiện ngay trên phim và được lưu lại. Khi panel m�
 - **Cuộn chuột** trên phụ đề để phóng to, thu nhỏ chữ.
 - **Nhấp đúp** để đưa phụ đề về giữa theo chiều ngang.
 
-**Trong panel, cột Tùy chỉnh hiển thị**
+**Trong panel**
 
-- Chọn tab **Phụ đề 1**, **Phụ đề 2** hoặc **Pinyin** để chỉnh riêng từng dòng: cỡ chữ, màu chữ, viền hoặc bóng, nền mờ và độ mờ.
-- **Tự tránh chồng chữ**: khi câu dài xuống dòng, phụ đề kia tự dịch ra; **Khoảng cách** đặt khoảng hở tối thiểu.
-- **Né thanh điều khiển**: đẩy phụ đề lên khi thanh điều khiển của Netflix hiện ra.
-- **Đặt lại mặc định** (cuối cột trái) đưa kiểu chữ và vị trí về ban đầu, giữ nguyên ngôn ngữ đã chọn.
+- Tab **Kiểu chữ**: chọn **Phụ đề 1**, **Phụ đề 2** hoặc **Pinyin** để chỉnh riêng từng dòng: cỡ chữ, màu chữ, viền hoặc bóng, nền mờ và độ mờ. Bấm **− / +** để đổi số (giữ để chạy nhanh) hoặc bấm vào số để gõ.
+- Mẹo: khi panel đang mở, bấm vào một phụ đề trên phim là mở ngay kiểu chữ của phụ đề đó.
+- Tab **Bố cục**, **Tự tránh chồng chữ**: khi câu dài xuống dòng, phụ đề kia tự dịch ra; **Khoảng cách** đặt khoảng hở tối thiểu.
+- Tab **Bố cục**, **Né thanh điều khiển**: đẩy phụ đề lên khi thanh điều khiển của Netflix hiện ra.
+- **Đặt lại mặc định** (cuối panel, có hỏi lại) đưa kiểu chữ và vị trí về ban đầu, giữ nguyên ngôn ngữ đã chọn.
 
 ## Pinyin và Furigana
 
@@ -76,11 +77,11 @@ Bật công tắc **Pinyin** ngay dưới Phụ đề 2 trong panel; cách hiệ
 
 ![Pinyin nhỏ trên chữ Hán](images/3-viet-trung-pinyin.png)
 
-- Ô chọn cạnh công tắc dùng để chọn bản giản thể hay phồn thể; mặc định **Tự động** ưu tiên giản thể.
-- Dòng Pinyin riêng kéo thả và cuộn đổi cỡ chữ như phụ đề thường; chỉnh màu và cỡ chữ ở tab **Pinyin**.
+- Ô chọn dưới công tắc dùng để chọn bản giản thể hay phồn thể; mặc định **Tự động** ưu tiên giản thể.
+- Dòng Pinyin riêng kéo thả và cuộn đổi cỡ chữ như phụ đề thường; chỉnh màu và cỡ chữ ở tab **Kiểu chữ → Pinyin**.
 - Phim không có phụ đề tiếng Trung thì không tạo được Pinyin, panel sẽ báo.
 
-**Furigana** (chữ hiragana trên Kanji tiếng Nhật): chọn tab Phụ đề 1 hoặc 2 và bật **Furigana (tiếng Nhật)**. Lần đầu bật cần vài giây để nạp từ điển.
+**Furigana** (chữ hiragana trên Kanji tiếng Nhật): vào tab **Kiểu chữ**, chọn Phụ đề 1 hoặc 2 rồi bật **Furigana (tiếng Nhật)**. Lần đầu bật cần vài giây để nạp từ điển.
 
 Phiên âm do máy tra từ điển nên thỉnh thoảng sai với chữ đa âm hoặc tên riêng.
 
@@ -123,7 +124,7 @@ Phím tắt chỉ hoạt động khi đang xem phim và không gõ trong ô nh�
 | Phụ đề không khớp tiếng | Bấm tạm dừng rồi phát lại; nếu vẫn lệch, tải lại trang. |
 | Chrome báo "Lỗi" trong trang tiện ích sau khi cập nhật | Xóa thông báo lỗi và tải lại trang Netflix; đó là bản cũ còn chạy trong tab đang mở. |
 
-Khi cần báo lỗi, mở panel, bấm **Chẩn đoán** ở cuối cột trái và chụp màn hình phần đó gửi kèm.
+Khi cần báo lỗi, mở panel, bấm **Chẩn đoán** ở cuối panel và chụp màn hình phần đó gửi kèm.
 
 ## Quyền riêng tư và liên hệ
 

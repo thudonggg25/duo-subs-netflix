@@ -51,6 +51,7 @@
       Settings.save();
       refreshUI();
     },
+    onPick: (idx) => menu.showStyle(idx),
   });
 
   const menu = new NDS.Menu({

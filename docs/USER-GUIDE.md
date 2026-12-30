@@ -34,18 +34,18 @@ The easiest way is to install from the Chrome Web Store, where the extension upd
 
 **Updates:** the bottom of the panel shows your version and whether it is up to date; when a new version exists, the DUO SUBS button shows a red dot.
 
-- Chrome Web Store install: Chrome updates it automatically; click **Update now** at the bottom of the panel to update right away.
+- Chrome Web Store install: Chrome updates it automatically; click **Update now** in the yellow bar at the top of the panel to update right away.
 - Zip install: click **Download**, unzip over the old folder, click the reload button (↻) on DUO SUBS in `chrome://extensions`, then reload Netflix.
 
 ## Quick start
 
-Open a title on Netflix, move the mouse to show the player controls, then click the subtitle icon in the top-right corner (hovering shows **DUO SUBS**).
+Open a title on Netflix, move the mouse to show the player controls, then click the DUO SUBS logo (two overlapping captions, white and yellow) in the top-right corner.
 
-1. In the **Subtitle languages** column, pick a language for **Subtitle 1** and **Subtitle 2**. Choose **Off** if you only want one.
+1. In the **Languages** tab, pick a language for **Subtitle 1** and **Subtitle 2**. Choose **Off** if you only want one.
 2. Netflix's own subtitles hide automatically and DUO SUBS takes over.
 3. Click outside the panel to close it and keep watching.
 
-Your language choices are remembered for the next titles. If a title lacks a chosen language, the panel tells you. The **Enable dual subtitles** switch (or Shift+D) turns everything off to go back to normal Netflix subtitles. The **EN / VIE** button at the top of the panel switches the interface language.
+Your language choices are remembered for the next titles. If a title lacks a chosen language, the panel tells you. The switch at the top of the panel (or Shift+D) turns everything off to go back to normal Netflix subtitles. The **EN / VIE** button at the top of the panel switches the interface language.
 
 ## Display settings
 
@@ -57,12 +57,13 @@ Every change shows live on the video and is saved. While the panel is open, subt
 - **Scroll** over a subtitle to make the text bigger or smaller.
 - **Double-click** to center a subtitle horizontally.
 
-**In the panel, Display settings column**
+**In the panel**
 
-- Pick the **Subtitle 1**, **Subtitle 2** or **Pinyin** tab to style each line on its own: font size, text color, outline or shadow, background and opacity.
-- **Avoid overlapping**: when a long line wraps, the other subtitle moves out of the way; **Spacing** sets the minimum gap.
-- **Move above controls**: lifts subtitles when Netflix's player controls appear.
-- **Reset to defaults** (bottom of the left column) restores styles and positions, keeping your chosen languages.
+- **Text style** tab: pick **Subtitle 1**, **Subtitle 2** or **Pinyin** to style each line on its own: font size, text color, outline or shadow, background and opacity. Use **− / +** to change numbers (hold to go faster) or click the number to type.
+- Tip: while the panel is open, click a subtitle on the video to jump straight to its text style.
+- **Layout** tab, **Avoid overlapping**: when a long line wraps, the other subtitle moves out of the way; **Spacing** sets the minimum gap.
+- **Layout** tab, **Move above controls**: lifts subtitles when Netflix's player controls appear.
+- **Reset to defaults** (bottom of the panel, asks first) restores styles and positions, keeping your chosen languages.
 
 ## Pinyin and Furigana
 
@@ -76,11 +77,11 @@ Turn on the **Pinyin** switch right below Subtitle 2 in the panel; how it appear
 
 ![Pinyin above Chinese characters](images/3-viet-trung-pinyin.png)
 
-- The dropdown next to the switch picks Simplified or Traditional Chinese; the default **Auto** prefers Simplified.
-- The separate Pinyin line can be dragged and resized like a normal subtitle; set its color and size in the **Pinyin** tab.
+- The dropdown below the switch picks Simplified or Traditional Chinese; the default **Auto** prefers Simplified.
+- The separate Pinyin line can be dragged and resized like a normal subtitle; set its color and size under **Text style → Pinyin**.
 - If a title has no Chinese subtitles, Pinyin cannot be built and the panel says so.
 
-**Furigana** (hiragana above Japanese kanji): pick the Subtitle 1 or 2 tab and turn on **Furigana (Japanese)**. The first time takes a few seconds to load the dictionary.
+**Furigana** (hiragana above Japanese kanji): open **Text style**, pick Subtitle 1 or 2 and turn on **Furigana (Japanese)**. The first time takes a few seconds to load the dictionary.
 
 Readings come from a dictionary lookup, so they are occasionally wrong for characters with several readings or for names.
 
@@ -123,7 +124,7 @@ Shortcuts work while a video is playing and you are not typing in a text field.
 | Subtitles are out of sync | Pause and play again; if still off, reload the page. |
 | Chrome shows "Errors" on the extension after an update | Clear the errors and reload Netflix; it was the old version still running in an open tab. |
 
-To report a problem, open the panel, click **Diagnostics** at the bottom of the left column and send a screenshot of that section.
+To report a problem, open the panel, click **Diagnostics** at the bottom of the panel and send a screenshot of that section.
 
 ## Privacy and contact
 

@@ -1,5 +1,5 @@
 /*
- * menu.js — nút nổi trên player + panel cài đặt (phong cách iOS "liquid glass").
+ * menu.js — nút nổi trên player + panel cài đặt 3 tab (phong cách Nagi, xem styles.css).
  * Chỉ dựng giao diện và phát sự kiện; logic xử lý nằm ở main.js.
  * Mọi chữ hiển thị lấy qua NDS.t() để đổi được VIE/ENG ngay lập tức.
  */
@@ -10,18 +10,6 @@ window.NDS = window.NDS || {};
   const NDS = window.NDS;
 
   // Helper tạo phần tử DOM gọn: h('div', {class: 'x', onclick: fn}, [con...])
-  // Icon phụ đề: khung màn hình bo góc + 2 dòng chữ (gợi ý "2 phụ đề"), nét trắng như icon của Netflix.
-  const SUB_ICON_SVG =
-    '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<rect x="2.5" y="4.5" width="19" height="15" rx="3"/>' +
-    '<path d="M6.5 11.5h4M13.5 11.5h4M6.5 15.5h7M16 15.5h1.5"/></svg>';
-  // Icon khung "Câu thoại": danh sách các dòng chữ, cùng kiểu nét trắng.
-  const TRANSCRIPT_ICON_SVG =
-    '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M4 6h16M4 10.5h10M4 15h16M4 19.5h10"/></svg>';
-
   function h(tag, attrs = {}, children = []) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -45,13 +33,6 @@ window.NDS = window.NDS || {};
     return s;
   }
 
-  // Thanh trượt: tô phần đã chọn bằng biến CSS --fill (như slider iOS).
-  function paintSlider(input) {
-    const min = Number(input.min);
-    const max = Number(input.max);
-    input.style.setProperty('--fill', `${((Number(input.value) - min) / (max - min)) * 100}%`);
-  }
-
   NDS.Menu = class {
     /**
      * handlers: {
@@ -70,54 +51,36 @@ window.NDS = window.NDS || {};
       this.lang = null;
       this.i18nNodes = []; // [{node, key, params, attr}] để dịch lại khi đổi ngôn ngữ
 
-      // ---- Nút nổi ----
-      const btnIcon = h('span', { class: 'nds-button-icon' });
-      btnIcon.innerHTML = SUB_ICON_SVG; // SVG tĩnh do extension định nghĩa
-      this.button = h('button', {
-        class: 'nds-button nds-glass',
-        type: 'button',
-        onclick: () => this.setOpen(!this.open),
-      }, [
-        // Bình thường chỉ hiện icon phụ đề trắng (giống icon của Netflix, không gây phân tâm);
-        // rê chuột vào hoặc khi panel mở mới hiện khung kính + chữ "DUO SUBS".
-        btnIcon,
+      // ---- Nút nổi: một thanh liền gồm Câu thoại + DUO SUBS ----
+      this.button = h('button', { class: 'nds-button', type: 'button', onclick: () => this.setOpen(!this.open) }, [
+        NDS.icon('subs', 24, 2),
         h('span', { class: 'nds-button-text' }, 'DUO SUBS'),
       ]);
       this._i18n(this.button, 'title', null, 'title');
-      NDS.swallowPointerEvents(this.button);
-
-      // Nút mở khung "Câu thoại" (song ngữ), cùng kiểu với nút DUO SUBS.
-      const trIcon = h('span', { class: 'nds-button-icon' });
-      trIcon.innerHTML = TRANSCRIPT_ICON_SVG; // SVG tĩnh do extension định nghĩa
-      this.trButton = h('button', {
-        class: 'nds-button nds-glass',
-        type: 'button',
-        onclick: () => this.handlers.onToggleTranscript(),
-      }, [trIcon, this._i18n(h('span', { class: 'nds-button-text' }), 'transcript')]);
+      this.trButton = h('button', { class: 'nds-button', type: 'button', onclick: () => this.handlers.onToggleTranscript() }, [
+        NDS.icon('lines', 24, 2),
+        this._i18n(h('span', { class: 'nds-button-text' }), 'transcript'),
+      ]);
       this._i18n(this.trButton, 'transcriptTitle', null, 'title');
-      NDS.swallowPointerEvents(this.trButton);
       this.buttons = h('div', { class: 'nds-buttons' }, [this.trButton, this.button]);
+      NDS.swallowPointerEvents(this.buttons);
 
       // ---- Điều khiển ----
-      this.enabledInput = this._switch((v) => this.handlers.onToggleEnabled(v));
+      this.tab = 'lang';
+      this.enabledInput = this._switch('enable', (v) => this.handlers.onToggleEnabled(v));
 
-      this.trackSelects = [0, 1].map((idx) =>
-        h('select', {
-          class: 'nds-select',
-          onchange: (e) => this.handlers.onSelectTrack(idx, e.target.value || null),
-        })
-      );
+      this.trackSelects = [0, 1].map((idx) => {
+        const sel = h('select', { onchange: (e) => this.handlers.onSelectTrack(idx, e.target.value || null) });
+        return this._i18n(sel, 'sub', { n: idx + 1 }, 'aria-label');
+      });
       this.trackStatus = [0, 1].map(() => h('div', { class: 'nds-status' }));
       this.movieStatus = h('div', { class: 'nds-status' });
 
       // Pinyin: công tắc + nguồn chữ Hán (dùng khi không có phụ đề tiếng Trung nào đang bật).
-      this.pinyinInput = this._switch((v) => this.handlers.onPinyinToggle(v));
-      this.pinyinSelect = h('select', {
-        class: 'nds-select nds-select-pinyin',
-        onchange: (e) => this.handlers.onPinyinTrack(e.target.value),
-      });
-      this._i18n(this.pinyinSelect, 'pinyinSource', null, 'title');
-      this.pinyinStatus = h('div', { class: 'nds-status nds-status-hint' });
+      this.pinyinInput = this._switch('pinyin', (v) => this.handlers.onPinyinToggle(v));
+      this.pinyinSelect = h('select', { onchange: (e) => this.handlers.onPinyinTrack(e.target.value) });
+      this._i18n(this.pinyinSelect, 'pinyinSource', null, 'aria-label');
+      this.pinyinStatus = h('div', { class: 'nds-sub' });
       this.pinyinSignature = null;
 
       this.langSeg = this._segmented(
@@ -126,7 +89,7 @@ window.NDS = window.NDS || {};
           { value: 'vi', text: 'VIE' },
         ],
         (v) => this.handlers.onLanguageChange(v),
-        'nds-seg-lang'
+        'nds-seg-small'
       );
       this.styleSeg = this._segmented(
         [0, 1, 2].map((i) => (i === 2 ? { value: i, key: 'pinyinTab' } : { value: i, key: 'styleTab', params: { n: i + 1 } })),
@@ -136,135 +99,159 @@ window.NDS = window.NDS || {};
         }
       );
 
-      const style = (key, read) => (e) => this.handlers.onStyleChange(this.styleTab, { [key]: read(e.target) });
-      const num = (t) => Number(t.value);
-      const str = (t) => t.value;
-
+      const style = (key) => (value) => this.handlers.onStyleChange(this.styleTab, { [key]: value });
+      const color = (key, labelKey) =>
+        this._i18n(h('input', { type: 'color', class: 'nds-swatch', oninput: (e) => style(key)(e.target.value) }), labelKey, null, 'aria-label');
       this.fields = {
-        fontSize: this._slider(12, 64, 1, style('fontSize', num)),
-        fontSizeValue: h('span', { class: 'nds-value' }),
-        color: h('input', { type: 'color', class: 'nds-swatch', oninput: style('color', str) }),
-        effect: h('select', { class: 'nds-select nds-select-compact', onchange: style('effect', str) }, [
+        fontSize: this._stepper('fontSize', 12, 64, 1, '', style('fontSize')),
+        color: color('color', 'color'),
+        effect: h('select', { onchange: (e) => style('effect')(e.target.value) }, [
           this._i18n(h('option', { value: 'none' }), 'effectNone'),
           this._i18n(h('option', { value: 'outline' }), 'effectOutline'),
           this._i18n(h('option', { value: 'shadow' }), 'effectShadow'),
         ]),
-        effectColor: h('input', { type: 'color', class: 'nds-swatch', oninput: style('effectColor', str) }),
-        bgEnabled: this._switch((v) => this.handlers.onStyleChange(this.styleTab, { bgEnabled: v })),
-        bgColor: h('input', { type: 'color', class: 'nds-swatch', oninput: style('bgColor', str) }),
-        bgOpacity: this._slider(0, 100, 5, (e) =>
-          this.handlers.onStyleChange(this.styleTab, { bgOpacity: Number(e.target.value) / 100 })
-        ),
-        bgOpacityValue: h('span', { class: 'nds-value' }),
-        phonetic: this._switch((v) => this.handlers.onStyleChange(this.styleTab, { phonetic: v })),
+        effectColor: color('effectColor', 'effectColor'),
+        bgEnabled: this._switch('background', style('bgEnabled')),
+        bgColor: color('bgColor', 'bgColor'),
+        bgOpacity: this._stepper('opacity', 0, 100, 5, '%', (v) => style('bgOpacity')(v / 100)),
+        phonetic: this._switch('phonetic', style('phonetic')),
       };
       const f = this.fields;
+      this._i18n(f.effect, 'effect', null, 'aria-label');
 
       const layout = (patch) => this.handlers.onLayoutChange(patch);
       this.layoutFields = {
-        avoid: this._switch((v) => layout({ avoidOverlap: v })),
-        gap: this._slider(0, 40, 1, (e) => layout({ gap: Number(e.target.value) })),
-        gapValue: h('span', { class: 'nds-value' }),
-        lift: this._switch((v) => layout({ liftWithControls: v })),
+        avoid: this._switch('avoidOverlap', (v) => layout({ avoidOverlap: v })),
+        gap: this._stepper('gap', 0, 40, 1, '', (v) => layout({ gap: v })),
+        lift: this._switch('lift', (v) => layout({ liftWithControls: v })),
       };
       const L = this.layoutFields;
 
-      // Một dòng kiểu iOS: nhãn bên trái, điều khiển bên phải.
-      const cell = (key, params, ...controls) =>
+      // Một dòng cài đặt: nhãn bên trái, điều khiển bên phải.
+      const cell = (key, ...controls) =>
+        h('div', { class: 'nds-cell' }, [this._i18n(h('span', { class: 'nds-cell-label' }), key), ...controls]);
+      // Ô "Aa" mang đúng màu chữ của phụ đề đó trên phim.
+      this.chips = ['Aa', 'Aa', 'pī'].map((text) => h('span', { class: 'nds-chip', 'aria-hidden': 'true' }, text));
+      const trackRow = (idx) =>
         h('div', { class: 'nds-cell' }, [
-          this._i18n(h('span', { class: 'nds-cell-label' }), key, params),
-          h('div', { class: 'nds-cell-controls' }, controls),
-        ]);
-      const sep = () => h('div', { class: 'nds-sep' });
-      const card = (titleKey, ...children) =>
-        h('section', { class: 'nds-card' }, [
-          this._i18n(h('div', { class: 'nds-section-title' }), titleKey),
-          ...children,
-        ]);
-      const svg = (markup) => {
-        const span = h('span', { class: 'nds-icon' });
-        span.innerHTML = markup; // SVG tĩnh do extension định nghĩa
-        return span;
-      };
-      const ICON_RESET =
-        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>';
-      const ICON_TELEGRAM =
-        '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#29a9eb"/><path d="M5.4 11.7l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.4-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.8z" fill="#fff"/></svg>';
-      const ICON_PULSE =
-        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 13 3-9 1.5 2H22"/></svg>';
-
-      this.diagText = h('pre', { class: 'nds-diag-text' });
-      this._i18n(this.diagText, 'collecting');
-      // Dòng phiên bản + kiểm tra cập nhật ở chân panel.
-      this.updateRow = h('div', { class: 'nds-update' });
-      this.updateState = null;
-
-      this.panel = h('div', { class: 'nds-panel nds-glass nds-hidden' }, [
-        // ---- Header: logo 52hz + tiêu đề + VIE/ENG + đóng ----
-        h('header', { class: 'nds-panel-header' }, [
-          h('div', { class: 'nds-logo', 'aria-hidden': 'true' }, '52hz'),
-          h('div', { class: 'nds-heading' }, [
-            this._i18n(h('div', { class: 'nds-panel-title' }), 'title'),
-            this._i18n(h('div', { class: 'nds-panel-subtitle' }), 'tagline'),
+          this.chips[idx],
+          h('div', { class: 'nds-cell-body' }, [
+            this._i18n(h('div', { class: 'nds-sub' }), 'sub', { n: idx + 1 }),
+            NDS.pick(this.trackSelects[idx]),
+            this.trackStatus[idx],
           ]),
-          this.langSeg.el,
+        ]);
+
+      this.pinyinSourceCell = h('div', { class: 'nds-cell nds-cell-in' }, [
+        this._i18n(h('span', { class: 'nds-cell-label nds-sub' }), 'pinyinSource'),
+        NDS.pick(this.pinyinSelect),
+      ]);
+      this.gapCell = cell('gap', L.gap.el);
+      this.opacityCell = cell('opacity', f.bgOpacity.el);
+      this.phoneticCell = cell('phonetic', f.phonetic.wrap);
+
+      this.pages = {
+        lang: h('div', { class: 'nds-page' }, [
+          trackRow(0),
+          trackRow(1),
+          h('div', { class: 'nds-cell' }, [
+            this.chips[2],
+            h('div', { class: 'nds-cell-body' }, [this._i18n(h('div'), 'pinyin'), this.pinyinStatus]),
+            this.pinyinInput.wrap,
+          ]),
+          this.pinyinSourceCell,
+        ]),
+        style: h('div', { class: 'nds-page' }, [
+          this.styleSeg.el,
+          cell('fontSize', f.fontSize.el),
+          cell('color', f.color),
+          cell('effect', NDS.pick(f.effect), f.effectColor),
+          cell('background', f.bgColor, f.bgEnabled.wrap),
+          this.opacityCell,
+          this.phoneticCell,
+        ]),
+        layout: h('div', { class: 'nds-page' }, [
+          cell('avoidOverlap', L.avoid.wrap),
+          this.gapCell,
+          cell('lift', L.lift.wrap),
+        ]),
+      };
+      this.tabButtons = Object.entries({ lang: 'tabLang', style: 'tabStyle', layout: 'tabLayout' }).map(([id, key]) => {
+        const b = h('button', { type: 'button', class: 'nds-tab', role: 'tab', onclick: () => this._setTab(id) });
+        b.dataset.tab = id;
+        return this._i18n(b, key);
+      });
+
+      // Chân panel: phiên bản, đặt lại (hỏi trước khi làm), chẩn đoán (chụp màn hình phần này khi báo lỗi).
+      this.updateBar = h('div', { class: 'nds-update-bar' });
+      this.updateRow = h('div', { class: 'nds-foot-row' });
+      this.updateState = null;
+      this.diagText = h('pre', { class: 'nds-diag-text', hidden: true });
+      this._i18n(this.diagText, 'collecting');
+      const diagButton = h(
+        'button',
+        {
+          type: 'button',
+          class: 'nds-link',
+          'aria-expanded': 'false',
+          onclick: () => {
+            this.diagText.hidden = !this.diagText.hidden;
+            diagButton.setAttribute('aria-expanded', String(!this.diagText.hidden));
+            if (!this.diagText.hidden) this.diagText.scrollIntoView({ block: 'nearest' });
+          },
+        },
+        [NDS.icon('pulse', 14, 2), this._i18n(h('span'), 'diag')]
+      );
+      const askReset = (ask) => {
+        this.resetAsk.hidden = !ask;
+        this.footTools.hidden = ask;
+      };
+      this.footTools = h('div', { class: 'nds-foot-row' }, [
+        h('button', { type: 'button', class: 'nds-link', onclick: () => askReset(true) }, [
+          NDS.icon('repeat', 14, 2),
+          this._i18n(h('span'), 'reset'),
+        ]),
+        diagButton,
+        h('a', { class: 'nds-link nds-push', href: 'https://t.me/calm52hz', target: '_blank', rel: 'noopener noreferrer' }, '@calm52hz'),
+      ]);
+      this.resetAsk = h('div', { class: 'nds-ask', hidden: true }, [
+        this._i18n(h('div', { class: 'nds-sub' }), 'resetAsk'),
+        h('div', { class: 'nds-ask-buttons' }, [
+          this._i18n(h('button', { type: 'button', class: 'nds-act nds-act-quiet', onclick: () => askReset(false) }), 'cancel'),
           this._i18n(
-            h('button', { type: 'button', class: 'nds-close', onclick: () => this.setOpen(false) }, '✕'),
+            h('button', {
+              type: 'button',
+              class: 'nds-act',
+              onclick: () => {
+                askReset(false);
+                this.handlers.onReset();
+              },
+            }),
+            'resetYes'
+          ),
+        ]),
+      ]);
+      this._closeAsk = () => askReset(false);
+
+      this.panel = h('div', { class: 'nds-panel nds-hidden' }, [
+        h('header', { class: 'nds-panel-header' }, [
+          this._i18n(h('div', { class: 'nds-panel-title' }), 'title'),
+          this.langSeg.el,
+          this.enabledInput.wrap,
+          this._i18n(
+            h('button', { type: 'button', class: 'nds-tool', onclick: () => this.setOpen(false) }, [NDS.icon('x')]),
             'close',
             null,
             'title'
           ),
         ]),
-        // ---- 2 cột: ngôn ngữ phụ đề | tuỳ chỉnh hiển thị ----
-        h('div', { class: 'nds-columns' }, [
-          card(
-            'secLanguages',
-            cell('enable', null, this.enabledInput.wrap),
-            this.movieStatus,
-            sep(),
-            cell('sub', { n: 1 }, this.trackSelects[0]),
-            this.trackStatus[0],
-            cell('sub', { n: 2 }, this.trackSelects[1]),
-            this.trackStatus[1],
-            cell('pinyin', null, this.pinyinSelect, this.pinyinInput.wrap),
-            this.pinyinStatus,
-            // Đặt lại + chẩn đoán nằm cuối cột trái cho panel gọn.
-            h('div', { class: 'nds-card-bottom' }, [
-              h('button', { type: 'button', class: 'nds-reset', onclick: () => this.handlers.onReset() }, [
-                svg(ICON_RESET),
-                this._i18n(h('span'), 'reset'),
-              ]),
-              // Mục chẩn đoán: chụp màn hình phần này khi báo lỗi.
-              h('details', { class: 'nds-diag' }, [
-                h('summary', {}, [svg(ICON_PULSE), this._i18n(h('span'), 'diag')]),
-                this.diagText,
-              ]),
-            ])
-          ),
-          card(
-            'secDisplay',
-            this.styleSeg.el,
-            cell('avoidOverlap', null, L.avoid.wrap),
-            cell('gap', null, L.gap, L.gapValue),
-            cell('lift', null, L.lift.wrap),
-            sep(),
-            cell('fontSize', null, f.fontSize, f.fontSizeValue),
-            cell('color', null, f.color),
-            cell('effect', null, f.effect, f.effectColor),
-            cell('background', null, f.bgColor, f.bgEnabled.wrap),
-            cell('opacity', null, f.bgOpacity, f.bgOpacityValue),
-            (this.phoneticCell = cell('phonetic', null, f.phonetic.wrap))
-          ),
-        ]),
-        // Bản quyền: icon Telegram + @calm52hz ở góc dưới bên phải (mở t.me/calm52hz).
-        h('div', { class: 'nds-copyright' }, [
-          this.updateRow,
-          h('a', { class: 'nds-tg', href: 'https://t.me/calm52hz', target: '_blank', rel: 'noopener noreferrer' }, [
-            svg(ICON_TELEGRAM),
-            h('span', {}, '@calm52hz'),
-          ]),
-        ]),
+        this.updateBar,
+        this.movieStatus,
+        h('div', { class: 'nds-tabs', role: 'tablist' }, this.tabButtons),
+        ...Object.values(this.pages),
+        h('footer', { class: 'nds-foot' }, [this.updateRow, this.footTools, this.resetAsk, this.diagText]),
       ]);
+      this._setTab('lang');
       NDS.swallowPointerEvents(this.panel);
       // Không để phím gõ trong panel kích hoạt phím tắt của Netflix (space = pause, f = fullscreen...).
       for (const type of ['keydown', 'keyup', 'keypress']) {
@@ -326,49 +313,56 @@ window.NDS = window.NDS || {};
       const cur = st.current || (NDS.extAlive && NDS.extAlive() ? chrome.runtime.getManifest().version : '');
       const has = st.status === 'available' || st.status === 'ready' || st.status === 'downloading';
       this.button.classList.toggle('nds-has-update', has);
+      // Có bản mới: dải vàng ở đầu panel. Còn lại: một dòng nhỏ ở chân panel.
+      const bar = this.updateBar;
       const row = this.updateRow;
+      bar.textContent = '';
       row.textContent = '';
-      row.classList.toggle('nds-update-new', has);
-      const link = (key, onclick) => h('button', { type: 'button', class: 'nds-update-link', onclick }, NDS.t(key));
-      const recheck = () => link('updRecheck', () => this.checkUpdate(true));
-      const ver = h('span', { class: 'nds-update-ver' }, NDS.t('updVersion', { v: cur }));
+      bar.removeAttribute('title');
+      bar.hidden = !(has || st.status === 'applying');
+      const msg = (key) => h('span', { class: 'nds-update-msg' }, NDS.t(key, { v: st.latest }));
+      const text = (key) => h('span', { class: 'nds-sub' }, NDS.t('updVersion', { v: cur }) + ', ' + NDS.t(key));
+      const recheck = () =>
+        h('button', { type: 'button', class: 'nds-link nds-push', onclick: () => this.checkUpdate(true) }, NDS.t('updRecheck'));
+      const external = (cls, href, key) => h('a', { class: cls, href, target: '_blank', rel: 'noopener noreferrer' }, NDS.t(key));
       switch (st.status) {
         case 'latest':
-          row.append(ver, h('span', {}, NDS.t('updLatest')), recheck());
+          row.append(text('updLatest'), recheck());
           break;
         case 'available': // bản cài thủ công từ GitHub
+          bar.append(msg('updAvailable'), external('nds-act nds-act-dark', st.zip, 'updDownload'));
+          bar.title = NDS.t('updManualHint');
           row.append(
-            h('span', { class: 'nds-update-msg' }, NDS.t('updAvailable', { v: st.latest })),
-            h('a', { class: 'nds-update-btn', href: st.zip, target: '_blank', rel: 'noopener noreferrer' }, NDS.t('updDownload')),
-            h('a', { class: 'nds-update-link', href: st.page, target: '_blank', rel: 'noopener noreferrer' }, NDS.t('updHow'))
+            h('span', { class: 'nds-sub' }, NDS.t('updVersion', { v: cur })),
+            external('nds-link nds-push', st.page, 'updHow')
           );
-          row.title = NDS.t('updManualHint');
           break;
         case 'downloading':
-          row.append(h('span', { class: 'nds-update-msg' }, NDS.t('updDownloading', { v: st.latest })), recheck());
+          bar.append(msg('updDownloading'));
+          row.append(h('span', { class: 'nds-sub' }, NDS.t('updVersion', { v: cur })), recheck());
           break;
         case 'ready':
-          row.append(
-            h('span', { class: 'nds-update-msg' }, NDS.t('updAvailable', { v: st.latest })),
-            h('button', { type: 'button', class: 'nds-update-btn', onclick: () => this._applyUpdate() }, NDS.t('updNow'))
+          bar.append(
+            msg('updAvailable'),
+            h('button', { type: 'button', class: 'nds-act nds-act-dark', onclick: () => this._applyUpdate() }, NDS.t('updNow'))
           );
           break;
         case 'applying':
-          row.append(h('span', { class: 'nds-update-msg' }, NDS.t('updApplying')));
+          bar.append(msg('updApplying'));
           break;
         case 'throttled':
-          row.append(ver, h('span', {}, NDS.t('updThrottled')));
+          row.append(text('updThrottled'));
           break;
         case 'error':
-          row.append(ver, h('span', {}, NDS.t('updError')), recheck());
+          row.append(text('updError'), recheck());
           break;
         default:
-          row.append(ver, h('span', {}, NDS.t('updChecking')));
+          row.append(text('updChecking'));
       }
-      if (st.status !== 'available') row.removeAttribute('title');
+      row.hidden = !row.childNodes.length;
     }
 
-    // ---------- Thành phần kiểu iOS ----------
+    // ---------- Thành phần ----------
 
     // Gắn chữ dịch được vào node (textContent hoặc thuộc tính attr).
     _i18n(node, key, params, attr) {
@@ -376,26 +370,26 @@ window.NDS = window.NDS || {};
       return node;
     }
 
-    _switch(onChange) {
-      const input = h('input', { type: 'checkbox', onchange: (e) => onChange(e.target.checked) });
-      const wrap = h('label', { class: 'nds-switch' }, [input, h('span', { class: 'nds-switch-track' })]);
-      input.wrap = wrap;
+    _switch(labelKey, onChange) {
+      const input = h('input', { type: 'checkbox', role: 'switch', onchange: (e) => onChange(e.target.checked) });
+      this._i18n(input, labelKey, null, 'aria-label');
+      input.wrap = h('label', { class: 'nds-switch' }, [input, h('span', { class: 'nds-switch-track' })]);
       return input;
     }
 
-    _slider(min, max, step, onInput) {
-      const input = h('input', {
-        type: 'range',
-        class: 'nds-slider',
-        min: String(min),
-        max: String(max),
-        step: String(step),
-        oninput: (e) => {
-          paintSlider(e.target);
-          onInput(e);
-        },
-      });
-      return input;
+    _stepper(labelKey, min, max, step, unit, onChange) {
+      const s = NDS.stepper(min, max, step, unit, onChange);
+      this._i18n(s.input, labelKey, null, 'aria-label');
+      this._i18n(s.minus, 'less', null, 'title');
+      this._i18n(s.plus, 'more', null, 'title');
+      return s;
+    }
+
+    _setTab(id) {
+      this.tab = id;
+      for (const b of this.tabButtons) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+      for (const [k, page] of Object.entries(this.pages)) page.hidden = k !== id;
+      this.panel.scrollTop = 0;
     }
 
     _segmented(options, onSelect, extraClass = '') {
@@ -408,7 +402,7 @@ window.NDS = window.NDS || {};
       return {
         el,
         set(value) {
-          buttons.forEach((x) => x.b.classList.toggle('nds-seg-active', x.value === value));
+          buttons.forEach((x) => x.b.setAttribute('aria-pressed', String(x.value === value)));
         },
       };
     }
@@ -429,9 +423,18 @@ window.NDS = window.NDS || {};
       if (this.open === open) return;
       this.open = open;
       if (open) this.checkUpdate(false);
+      if (!open) this._closeAsk();
       this.panel.classList.toggle('nds-hidden', !open);
       this.button.classList.toggle('nds-open', open);
       this.handlers.onOpenChange(open);
+    }
+
+    /** Bấm vào một phụ đề trên phim khi panel đang mở → mở kiểu chữ của phụ đề đó. */
+    showStyle(idx) {
+      if (!this.open) return;
+      this.styleTab = idx;
+      this._setTab('style');
+      this._renderStyleFields();
     }
 
     setDiag(text) {
@@ -442,8 +445,6 @@ window.NDS = window.NDS || {};
       this.buttons.classList.toggle('nds-hidden-soft', !visible);
     }
 
-    // Nút Câu thoại luôn ở dạng icon tối giản (chỉ hiện khung kính khi rê chuột vào),
-    // dù khung câu thoại đang mở hay không.
     setTranscriptOpen(open) {
       this.trButton.setAttribute('aria-pressed', String(!!open));
     }
@@ -478,6 +479,7 @@ window.NDS = window.NDS || {};
       }
       this.trackSelects.forEach((select, i) => {
         select.value = state.selected[i] || '';
+        NDS.syncPick(select);
         this.trackStatus[i].textContent = NDS.tm(state.trackStatus[i]);
       });
       this.movieStatus.textContent = NDS.tm(state.movieStatus);
@@ -492,17 +494,17 @@ window.NDS = window.NDS || {};
       }
       this.pinyinInput.checked = !!settings.pinyin.enabled;
       this.pinyinSelect.value = state.pinyinValue || 'auto';
-      this.pinyinSelect.disabled = !settings.pinyin.enabled;
+      NDS.syncPick(this.pinyinSelect);
+      this.pinyinSourceCell.hidden = !settings.pinyin.enabled || !zh.length;
       this.pinyinStatus.textContent = NDS.tm(state.pinyinStatus);
 
       const layout = settings.layout;
       const L = this.layoutFields;
       L.avoid.checked = layout.avoidOverlap;
-      L.gap.value = String(layout.gap);
-      paintSlider(L.gap);
-      L.gapValue.textContent = `${layout.gap}px`;
-      L.gap.disabled = !layout.avoidOverlap;
+      L.gap.set(layout.gap);
+      this.gapCell.hidden = !layout.avoidOverlap;
       L.lift.checked = layout.liftWithControls;
+      this.chips.forEach((chip, i) => (chip.style.color = settings.styles[i].color));
       this._renderStyleFields();
     }
 
@@ -511,21 +513,20 @@ window.NDS = window.NDS || {};
       this.styleSeg.set(this.styleTab);
       const s = this.lastState.settings.styles[this.styleTab];
       const f = this.fields;
-      f.fontSize.value = String(s.fontSize);
-      paintSlider(f.fontSize);
-      f.fontSizeValue.textContent = `${s.fontSize}px`;
+      f.fontSize.set(s.fontSize);
       f.color.value = s.color;
       f.effect.value = s.effect;
+      NDS.syncPick(f.effect);
       f.effectColor.value = s.effectColor;
+      f.effectColor.hidden = s.effect === 'none';
       f.bgEnabled.checked = s.bgEnabled;
       f.bgColor.value = s.bgColor;
-      f.bgOpacity.value = String(Math.round(s.bgOpacity * 100));
-      paintSlider(f.bgOpacity);
-      f.bgOpacityValue.textContent = `${Math.round(s.bgOpacity * 100)}%`;
-      f.bgColor.disabled = f.bgOpacity.disabled = !s.bgEnabled;
+      f.bgColor.hidden = !s.bgEnabled;
+      f.bgOpacity.set(Math.round(s.bgOpacity * 100));
+      this.opacityCell.hidden = !s.bgEnabled;
       f.phonetic.checked = !!s.phonetic;
       // Tab Pinyin: không có mục Furigana.
-      this.phoneticCell.style.display = this.styleTab === 2 ? 'none' : '';
+      this.phoneticCell.hidden = this.styleTab === 2;
     }
   };
 })();

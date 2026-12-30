@@ -22,23 +22,10 @@ window.NDS = window.NDS || {};
   const MAX_RESULTS = 100;
   const IDLE_MS = 2000;
 
-  const ICONS = {
-    search:
-      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>',
-    opacity:
-      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
-    prev:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9.5-7z"/></svg>',
-    repeat:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>',
-    next:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9.5-7z"/></svg>',
-  };
-
-  function iconBtn(cls, svg) {
+  function iconBtn(cls, icon) {
     const b = el('button', cls);
     b.type = 'button';
-    b.innerHTML = svg; // SVG tĩnh do extension định nghĩa
+    b.append(NDS.icon(icon));
     return b;
   }
 
@@ -210,20 +197,19 @@ window.NDS = window.NDS || {};
       this.query = '';
       this.searchTimer = null;
 
-      this.el = el('div', 'nds-transcript nds-glass nds-hidden');
+      this.el = el('div', 'nds-transcript nds-hidden');
 
       // ---- Tiêu đề (kéo để di chuyển) + nút tìm kiếm, độ mờ, đóng ----
       const header = el('div', 'nds-tr-header');
       this.titleEl = el('div', 'nds-tr-title');
-      this.searchBtn = iconBtn('nds-tr-tool', ICONS.search);
-      this.opacityBtn = iconBtn('nds-tr-tool', ICONS.opacity);
+      this.searchBtn = iconBtn('nds-tool', 'search');
+      this.opacityBtn = iconBtn('nds-tool', 'contrast');
       // Nút bật/tắt phiên âm (chữ "拼" của pinyin + "あ" của furigana).
-      this.phoneticBtn = el('button', 'nds-tr-tool nds-tr-phon', '拼あ');
+      this.phoneticBtn = el('button', 'nds-tool nds-tr-phon', '拼あ');
       this.phoneticBtn.type = 'button';
       this.phoneticBtn.addEventListener('click', () => this.handlers.onPhoneticToggle());
       this.kinds = [null, null];
-      this.closeBtn = el('button', 'nds-close', '✕');
-      this.closeBtn.type = 'button';
+      this.closeBtn = iconBtn('nds-tool', 'x');
       header.append(this.titleEl, this.phoneticBtn, this.searchBtn, this.opacityBtn, this.closeBtn);
       this.header = header;
 
@@ -248,9 +234,9 @@ window.NDS = window.NDS || {};
       // ---- Chọn ngôn ngữ cho dòng 1 / dòng 2 của khung ----
       this.legend = el('div', 'nds-tr-legend');
       this.langSelects = [0, 1].map((idx) => {
-        const sel = el('select', 'nds-tr-lang nds-tr-l' + (idx + 1));
+        const sel = el('select');
         sel.addEventListener('change', () => this.handlers.onTrackChange(idx, sel.value));
-        this.legend.append(sel);
+        this.legend.append(NDS.pick(sel, 'nds-tr-l' + (idx + 1)));
         return sel;
       });
       this.trackSig = null;
@@ -263,11 +249,12 @@ window.NDS = window.NDS || {};
       // ---- Thanh tua theo câu ở đáy khung ----
       const nav = el('div', 'nds-tr-nav');
       this.navBtns = [
-        [-1, ICONS.prev, 'navPrev'],
-        [0, ICONS.repeat, 'navRepeat'],
-        [1, ICONS.next, 'navNext'],
+        [-1, 'prev', 'navPrev'],
+        [0, 'repeat', 'navRepeat'],
+        [1, 'next', 'navNext'],
       ].map(([dir, icon, key]) => {
         const b = iconBtn('nds-tr-navbtn', icon);
+        b.append(el('span', 'nds-tr-navlabel'), el('kbd', 'nds-tr-key', { '-1': 'A', 0: 'R', 1: 'D' }[dir]));
         b.dataset.key = key;
         b.addEventListener('click', () => this.handlers.onNav(dir));
         nav.append(b);
@@ -381,6 +368,8 @@ window.NDS = window.NDS || {};
         this.langSelects.forEach((sel, idx) => {
           const opts = [];
           const auto = el('option', null, NDS.t('trAuto', { n: idx + 1 }) + (autoLabels[idx] ? ' · ' + autoLabels[idx] : ''));
+          // Ngoài danh sách chỉ hiện tên ngôn ngữ cho gọn.
+          auto.dataset.short = autoLabels[idx] || NDS.t('off');
           auto.value = 'auto';
           opts.push(auto);
           for (const t of tracks) {
@@ -397,6 +386,7 @@ window.NDS = window.NDS || {};
       this.langSelects.forEach((sel, idx) => {
         sel.value = values[idx];
         if (sel.value !== values[idx]) sel.value = 'auto';
+        NDS.syncPick(sel);
         sel.title = NDS.t('trLine', { n: idx + 1 });
       });
     }
@@ -410,7 +400,10 @@ window.NDS = window.NDS || {};
       this.phoneticBtn.title = NDS.t('trPhonetic');
       this.opacityLabel.textContent = NDS.t('trBgOpacity');
       this.searchInput.placeholder = NDS.t('trSearchPlaceholder');
-      for (const b of this.navBtns) b.title = NDS.t(b.dataset.key);
+      for (const b of this.navBtns) {
+        b.title = NDS.t(b.dataset.key);
+        b.querySelector('.nds-tr-navlabel').textContent = NDS.t(b.dataset.key + 'Short');
+      }
       if (this.query) this._runSearch();
       this._renderEmpty();
     }
@@ -553,7 +546,6 @@ window.NDS = window.NDS || {};
       const a = Math.min(1, Math.max(0, Number(v)));
       this.el.style.setProperty('--nds-tr-alpha', String(a));
       this.opacityInput.value = String(Math.round(a * 100));
-      this.opacityInput.style.setProperty('--fill', Math.round(a * 100) + '%');
       this.opacityValue.textContent = Math.round(a * 100) + '%';
     }
 

@@ -22,40 +22,40 @@ Cài thủ công từ mã nguồn:
 
 ## Cách dùng
 
-- Rê chuột lên player sẽ thấy **icon phụ đề trắng** ở góc trên bên phải (cùng kiểu icon của Netflix, ẩn cùng thanh điều khiển). Rê chuột vào icon sẽ hiện khung **DUO SUBS**; bấm để mở panel.
-- **Bật phụ đề kép**: bật/tắt toàn bộ. Khi bật, phụ đề gốc của Netflix bị ẩn.
-- **Phụ đề 1 / Phụ đề 2**: chọn ngôn ngữ hoặc "Tắt". Track chỉ có dạng ảnh được hiện mờ kèm ghi chú "chỉ có dạng ảnh".
-- **Kiểu phụ đề 1 / 2**: cỡ chữ, màu chữ, viền hoặc bóng (và màu viền), nền mờ (bật/tắt, màu, độ trong suốt).
+- Rê chuột lên player sẽ thấy **một thanh nhỏ nền tối** ở góc trên bên phải gồm hai icon: danh sách (Câu thoại) và logo DUO SUBS (cài đặt), ẩn cùng thanh điều khiển của Netflix. Rê chuột vào icon thì hiện tên; bấm logo để mở panel. Panel có 3 tab: **Ngôn ngữ**, **Kiểu chữ**, **Bố cục**.
+- **Bật phụ đề kép**: công tắc ở đầu panel, bật/tắt toàn bộ. Khi bật, phụ đề gốc của Netflix bị ẩn.
+- **Phụ đề 1 / Phụ đề 2** (tab Ngôn ngữ): chọn ngôn ngữ hoặc "Tắt". Track chỉ có dạng ảnh được hiện mờ kèm ghi chú "chỉ có dạng ảnh".
+- **Tab Kiểu chữ**, chọn Phụ đề 1 / Phụ đề 2 / Pinyin: cỡ chữ, màu chữ, viền hoặc bóng (và màu viền), nền mờ (bật/tắt, màu, độ mờ). Số chỉnh bằng nút **− / +** (giữ để chạy nhanh) hoặc bấm vào số để gõ. Khi panel đang mở, bấm vào một phụ đề trên phim là mở ngay kiểu chữ của phụ đề đó.
 - **Kéo thả từng phụ đề riêng lẻ** trên màn hình để đổi vị trí. Khi panel đang mở, phụ đề được chọn hiện chữ mẫu để dễ đặt vị trí.
   - Khi kéo sẽ hiện **đường căn giữa** (dọc và ngang) và toạ độ theo %. Phụ đề tự **hít** vào đường giữa màn hình, thẳng hàng với phụ đề kia, hoặc vị trí cách phụ đề kia đúng một khoảng cố định. Giữ **Alt** khi kéo để tắt hít.
   - **Nhấp đúp** vào phụ đề để căn giữa theo chiều ngang.
 - **Đổi cỡ chữ ngay trên màn hình**: rê chuột lên phụ đề (chuột hiện hình mũi tên 2 chiều) rồi **cuộn chuột** để phóng to/thu nhỏ.
-- **Bố cục** trong panel:
+- **Tab Bố cục**:
   - **Tự tránh chồng chữ** (mặc định bật): nếu 2 phụ đề sắp đè lên nhau (ví dụ câu dài 2 dòng), phụ đề không vừa được kéo sẽ tự lùi ra, giữ đúng **khoảng cách** đã chọn.
   - **Né thanh điều khiển**: đẩy phụ đề lên khi thanh điều khiển của Netflix hiện, để thanh tiến trình không che chữ.
 - **EN / VIE**: nút ở đầu panel để đổi ngôn ngữ giao diện ngay lập tức (lần đầu tự chọn theo ngôn ngữ trình duyệt).
-- Giao diện panel theo phong cách **iOS liquid glass**, bố cục 2 cột (Ngôn ngữ phụ đề | Tùy chỉnh hiển thị), header có logo chữ **52hz**; công tắc, segmented control, slider kiểu iOS với kích thước theo khuyến nghị iOS/Windows. Panel mở ở **góc trên bên phải** (ngay dưới nút DUO SUBS) với kích thước gọn (60% cỡ gốc), nên vẫn nhìn thấy phụ đề trong lúc chỉnh. Muốn đổi độ thu nhỏ, sửa biến `--nds-panel-scale` trong `styles.css`. Khi player hẹp, 2 cột tự xếp thành 1 cột.
+- Giao diện theo phong cách **Nagi**: tường tối có bóng lá, chữ Inter (đi kèm tiện ích, không tải từ mạng), kẻ mảnh thay cho khung. Panel rộng 344px ở **góc trên bên phải**, cao tối đa khoảng 70% player rồi tự cuộn, nên vẫn nhìn thấy phụ đề trong lúc chỉnh.
 - **Tua theo câu**: phím **A** về câu trước, **R** nghe lại câu đang chiếu, **D** tới câu sau. Tua dùng mốc thời gian của Phụ đề 1 (nếu tắt thì dùng Phụ đề 2).
-- **Câu thoại song ngữ**: bấm icon danh sách cạnh nút DUO SUBS (hoặc phím **T**) để mở khung câu thoại. Mỗi câu hiện ngôn ngữ của Phụ đề 1 ở trên, Phụ đề 2 (màu vàng) ở dưới; câu đang chiếu được tô sáng và tự cuộn theo phim (tạm dừng vài giây khi bạn tự cuộn). Bấm vào câu nào thì phim tua tới câu đó; 3 nút ở đáy khung làm giống phím A / R / D.
+- **Câu thoại song ngữ**: bấm icon danh sách cạnh nút DUO SUBS (hoặc phím **T**) để mở khung câu thoại. Mỗi câu hiện ngôn ngữ của Phụ đề 1 ở trên, Phụ đề 2 (màu vàng) ở dưới; câu đang chiếu được tô sáng và tự cuộn theo phim (tạm dừng vài giây khi bạn tự cuộn). Bấm vào câu nào thì phim tua tới câu đó; 3 nút ở đáy khung (Câu trước, Nghe lại, Câu sau) làm giống phím A / R / D.
   - **Kéo tiêu đề** để dời khung đi bất cứ đâu, **kéo cạnh hoặc góc** để đổi cỡ tuỳ ý; nhấp đúp tiêu đề để về vị trí mặc định. Vị trí và cỡ được lưu lại.
   - **Nút độ mờ nền** (hình tròn nửa đen): thanh trượt 0–100% chỉnh độ mờ của nền khung.
-  - **Chọn ngôn ngữ riêng cho khung**: 2 ô chọn dưới tiêu đề (dòng 1 trắng, dòng 2 vàng). Mặc định "Như Phụ đề 1/2" (theo phụ đề trên màn hình); có thể chọn bất kỳ ngôn ngữ text nào của phim hoặc "Tắt". Ví dụ: màn hình chỉ hiện tiếng Việt để xem cho dễ, còn khung câu thoại vẫn hiện Anh + Việt song song để học.
-  - **Tự thu gọn**: sau 2 giây không thao tác, khung ẩn hết nút và ô chọn, chỉ còn khung + chữ (chữ không bị nhảy). Rê chuột vào khung là hiện lại đầy đủ.
+  - **Chọn ngôn ngữ riêng cho khung**: 2 ô chọn dưới tiêu đề (dòng 1 trắng, dòng 2 vàng). Mặc định theo Phụ đề 1/2 trên màn hình; có thể chọn bất kỳ ngôn ngữ text nào của phim hoặc "Tắt". Ví dụ: màn hình chỉ hiện tiếng Việt để xem cho dễ, còn khung câu thoại vẫn hiện Anh + Việt song song để học.
+  - **Tự thu gọn**: sau 2 giây không thao tác, khung ẩn hết nút và ô chọn, chỉ còn chữ có viền trên phim (chữ không bị nhảy). Rê chuột vào khung là hiện lại đầy đủ.
   - **Nút tìm kiếm** (kính lúp): gõ từ cần tìm ở cả 2 ngôn ngữ, không cần gõ dấu. Kết quả chia 2 nhóm: **Khớp chính xác** (tô sáng đoạn khớp) và **Câu tương tự** (khớp phần lớn từ, chấp nhận gõ sai 1 ký tự hoặc chỉ gõ đầu từ). Bấm kết quả để tua tới câu đó; Esc để đóng ô tìm.
-- **Pinyin trên màn hình**: trong panel, cột Ngôn ngữ phụ đề, dòng **Pinyin** ngay dưới Phụ đề 2 có công tắc bật/tắt (mặc định tắt). Cách hiện tự đổi theo phụ đề đang bật:
+- **Pinyin trên màn hình**: trong panel, tab Ngôn ngữ, dòng **Pinyin** ngay dưới Phụ đề 2 có công tắc bật/tắt (mặc định tắt). Cách hiện tự đổi theo phụ đề đang bật:
   - Chỉ bật phụ đề tiếng Trung → Pinyin hiện thành **dòng phụ đề riêng** (như phụ đề thứ 2).
   - Bật 2 phụ đề, trong đó có tiếng Trung (vd. Việt + Trung) → Pinyin hiện **nhỏ trên từng chữ Hán** của phụ đề tiếng Trung.
-  - Không bật phụ đề tiếng Trung nào (vd. chỉ Việt, hoặc Việt + Anh) → Pinyin vẫn hiện thành dòng riêng, lấy từ phụ đề tiếng Trung của phim. Ô chọn cạnh công tắc để chọn bản tiếng Trung (giản thể / phồn thể…), mặc định **Tự động** (ưu tiên giản thể). Phim không có phụ đề tiếng Trung thì panel báo rõ.
-  - Dòng Pinyin riêng kéo thả, cuộn đổi cỡ chữ như phụ đề thường; chỉnh cỡ chữ, màu, viền, nền ở tab **Pinyin** trong Tùy chỉnh hiển thị (mặc định màu xanh nhạt, 22px).
-- **Furigana (tiếng Nhật)**: tab Phụ đề 1/2 trong Tùy chỉnh hiển thị → **Furigana (tiếng Nhật)** để hiện hiragana trên chữ Kanji (mặc định tắt).
+  - Không bật phụ đề tiếng Trung nào (vd. chỉ Việt, hoặc Việt + Anh) → Pinyin vẫn hiện thành dòng riêng, lấy từ phụ đề tiếng Trung của phim. Ô chọn dưới công tắc để chọn bản tiếng Trung (giản thể / phồn thể…), mặc định **Tự động** (ưu tiên giản thể). Phim không có phụ đề tiếng Trung thì panel báo rõ.
+  - Dòng Pinyin riêng kéo thả, cuộn đổi cỡ chữ như phụ đề thường; chỉnh cỡ chữ, màu, viền, nền ở tab Kiểu chữ → **Pinyin** (mặc định màu xanh nhạt, 22px).
+- **Furigana (tiếng Nhật)**: tab Kiểu chữ → Phụ đề 1/2 → **Furigana (tiếng Nhật)** để hiện hiragana trên chữ Kanji (mặc định tắt).
 - **Phiên âm trong khung câu thoại**:
   - Nút **拼あ** trên tiêu đề khung bật/tắt Pinyin và Furigana trong khung (mặc định bật).
   - Chỉ áp dụng cho track tiếng Trung (`zh…`, `yue`) và tiếng Nhật (`ja`); ngôn ngữ khác hiện bình thường.
   - Từ điển tiếng Nhật (~17 MB, nằm sẵn trong extension) chỉ được nạp lần đầu cần dùng, mất vài giây; trong lúc đó chữ hiện không phiên âm.
   - Phiên âm do máy tra từ điển nên đôi khi sai với chữ đa âm (nhất là tiếng Trung phồn thể) hoặc tên riêng.
 - **Phím tắt Shift+D**: bật/tắt phụ đề kép.
-- **Đặt lại mặc định** (cuối cột trái của panel): đưa kiểu chữ, vị trí, bố cục và vị trí/độ mờ khung câu thoại về mặc định (giữ nguyên lựa chọn ngôn ngữ).
-- **Chẩn đoán** (dưới nút Đặt lại mặc định): phiên bản, trạng thái bắt manifest, và nguồn của từng phụ đề (track id, định dạng, máy chủ CDN của Netflix).
+- **Đặt lại mặc định** (cuối panel, hỏi lại trước khi làm): đưa kiểu chữ, vị trí, bố cục và vị trí/độ mờ khung câu thoại về mặc định (giữ nguyên lựa chọn ngôn ngữ).
+- **Chẩn đoán** (cuối panel): phiên bản, trạng thái bắt manifest, và nguồn của từng phụ đề (track id, định dạng, máy chủ CDN của Netflix).
 
 ### Phụ đề có phải bản gốc của Netflix không?
 
@@ -72,10 +72,11 @@ netflix-dual-subs/
 ├── README.md
 ├── PRIVACY.md               Chính sách quyền riêng tư (dùng cho Chrome Web Store)
 ├── LICENSE
-├── icons/                   Icon 16/32/48/128 px
+├── icons/                   Logo (logo.svg) và icon 16/32/48/128 px
 ├── docs/                    Hướng dẫn sử dụng + ảnh minh hoạ
 └── src/
     ├── background.js        Service worker: tải hộ file phụ đề nếu fetch từ content script bị chặn
+    ├── assets/              Font Inter (OFL) và ảnh tường của giao diện
     ├── vendor/              Thư viện bên thứ ba (pinyin-pro, kuromoji + từ điển), xem vendor/README.md
     ├── page/
     │   └── interceptor.js   Chạy trong page context (world "MAIN"): hook JSON.stringify/JSON.parse,
@@ -85,8 +86,9 @@ netflix-dual-subs/
         ├── i18n.js          Chuỗi giao diện tiếng Việt / tiếng Anh (NDS.t)
         ├── parsers.js       Parser TTML/DFXP (tickRate, <br/>, span lồng nhau, entity) và WebVTT
         ├── subtitles.js     Tải + cache phụ đề, tìm cue đang hiển thị bằng tìm kiếm nhị phân
+        ├── ui.js            Icon (lucide, ISC) và thành phần dùng chung: ô chọn, ô chỉnh số − / +
         ├── overlay.js       Lớp hiển thị 2 khối phụ đề: kéo riêng + đường căn/hít, tránh chồng chữ, đổi cỡ chữ trên màn hình
-        ├── menu.js          Nút nổi + panel cài đặt kiểu iOS liquid glass, nút VIE/ENG
+        ├── menu.js          Nút nổi + panel cài đặt 3 tab, nút EN/VIE
         ├── transcript.js    Khung "Câu thoại" song ngữ, ghép 2 phụ đề theo thời gian
         ├── phonetic.js      Phiên âm Pinyin (pinyin-pro) / Furigana (kuromoji), hiển thị bằng <ruby>
         ├── main.js          Điều phối: SPA, gắn UI vào player/fullscreen, vòng lặp requestAnimationFrame

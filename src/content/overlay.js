@@ -67,7 +67,8 @@ window.NDS = window.NDS || {};
     /**
      * handlers: {
      *   onPositionChange(idx, {x, y}),  // idx = khối được lưu vị trí
-     *   onFontSize(idx, size)
+     *   onFontSize(idx, size),
+     *   onPick(idx)                     // bấm (không kéo) vào khối
      * }
      */
     constructor(handlers) {
@@ -414,7 +415,10 @@ window.NDS = window.NDS || {};
         if (d.pos) {
           this.lastMoved = idx;
           this.handlers.onPositionChange(idx, d.pos);
-        } else this.layout();
+        } else {
+          this.layout();
+          if (e.type === 'pointerup') this.handlers.onPick(idx);
+        }
       };
       block.addEventListener('pointerup', end);
       block.addEventListener('pointercancel', end);

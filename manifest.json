@@ -43,6 +43,7 @@
         "src/content/phonetic.js",
         "src/content/parsers.js",
         "src/content/subtitles.js",
+        "src/content/ui.js",
         "src/content/overlay.js",
         "src/content/menu.js",
         "src/content/transcript.js",
@@ -58,7 +59,8 @@
     {
       "resources": [
         "src/vendor/kuromoji-dict/*",
-        "src/vendor/pinyin-pro-dict.json"
+        "src/vendor/pinyin-pro-dict.json",
+        "src/assets/*"
       ],
       "matches": [
         "https://www.netflix.com/*"
